@@ -1,0 +1,32 @@
+---
+import Icon from "./Icon.astro";
+const themes = [["light", "sun", "Light"], ["system", "system", "System"], ["dark", "moon", "Dark"]] as const;
+---
+{/* Needs JavaScript, so it only shows when there is some. Without it the page follows the system. */}
+<div role="group" aria-label="Theme" class="hidden rounded-full border border-huet-20 p-0.5 in-[.js]:inline-flex">
+  {themes.map(([id, icon, label]) => (
+    <button type="button" data-theme-set={id} aria-pressed="false" aria-label={label} title={label}
+      class="grid size-8 place-items-center rounded-full text-huet-70 transition-colors duration-100 hover:text-huet-100 aria-pressed:text-huet-100">
+      <Icon name={icon} class="size-4" />
+    </button>
+  ))}
+</div>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLElement>("[data-theme-set]");
+  const show = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === (root.dataset.theme ?? "system"))));
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const theme = b.dataset.themeSet!;
+      if (theme === "system") delete root.dataset.theme;
+      else root.dataset.theme = theme;
+      try {
+        if (theme === "system") localStorage.removeItem("theme");
+        else localStorage.setItem("theme", theme);
+      } catch {}
+      show();
+    }),
+  );
+  show();
+</script>

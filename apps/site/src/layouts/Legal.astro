@@ -1,0 +1,14 @@
+---
+import Base from "./Base.astro";
+interface Props { title: string; description: string; draft?: boolean }
+const { title, description, draft } = Astro.props;
+---
+<Base title={title} description={description}>
+  <div class="wrap pt-10">
+    <div class="max-w-[42rem]">
+      <h1 class="text-[2.125rem] leading-tight tracking-[-0.02em]">{title}</h1>
+      {draft && <p class="desk mt-5 rounded-md px-4 py-3"><b class="font-semibold text-huet-100">Draft: not reviewed by a lawyer.</b> Last changed 27 December 2026.</p>}
+      <div class="prose mt-6"><slot /></div>
+    </div>
+  </div>
+</Base>
