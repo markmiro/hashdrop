@@ -1,0 +1,17 @@
+{
+  "name": "@hashdrop/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts", "./lock": "./src/lock.ts" },
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run", "test:live": "LIVE=1 vitest run" },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/curves": "^2.2.0",
+    "@noble/hashes": "^2.5.1",
+    "fflate": "^0.8.4",
+    "tlock-js": "^0.9.0"
+  },
+  "devDependencies": { "typescript": "^7.1.2", "vitest": "^5.1.2", "@types/node": "^24.0.0" }
+}
