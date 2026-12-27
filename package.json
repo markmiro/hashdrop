@@ -1,44 +1,16 @@
 {
-  "name": "hashdrop-eth",
-  "author": "Mark Miro <contact@markmiro.com> (https://markmiro.com/)",
+  "name": "hashdrop",
   "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.0.0",
   "scripts": {
-    "node": "hardhat node",
-    "frontend": "cd frontend && vercel dev",
-    "test": "hardhat test",
-    "build": "hardhat compile && hardhat run scripts/chains.ts",
-    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
-    "deploy:arbtest": "hardhat run scripts/deploy.js --network arbtest",
-    "deploy:arbitrum": "hardhat run scripts/deploy.js --network arbitrum",
-    "deploy:ropsten": "hardhat run scripts/deploy.js --network ropsten",
-    "deploy:matictest": "hardhat run scripts/deploy.js --network matictest",
-    "deploy:mainnet": "hardhat run scripts/deploy.js --network mainnet",
-    "deploy:optitest": "hardhat run scripts/deploy.js --network optitest"
-  },
-  "devDependencies": {
-    "@nomiclabs/hardhat-ethers": "2.0.2",
-    "@nomiclabs/hardhat-waffle": "2.0.1",
-    "@typechain/ethers-v5": "7.0.1",
-    "@typechain/hardhat": "2.3.0",
-    "@types/chai": "4.2.21",
-    "@types/jsonfile": "6.0.1",
-    "@types/mocha": "9.0.0",
-    "@types/node": "16.7.1",
-    "chai": "4.3.4",
-    "deepmerge": "4.2.2",
-    "dotenv": "10.0.0",
-    "ethereum-waffle": "3.4.0",
-    "ethers": "5.4.5",
-    "got": "11.8.2",
-    "hardhat": "2.6.1",
-    "hardhat-gas-reporter": "1.0.4",
-    "ipfs-only-hash": "4.0.0",
-    "jsonfile": "6.1.0",
-    "ts-node": "10.2.1",
-    "typechain": "5.1.2",
-    "typescript": "4.3.5"
-  },
-  "dependencies": {
-    "@eth-optimism/hardhat-ovm": "0.2.3"
+    "dev": "pnpm --filter @hashdrop/app dev",
+    "dev:site": "pnpm --filter @hashdrop/site dev",
+    "chain": "pnpm --filter @hashdrop/contracts chain",
+    "build": "pnpm -r build",
+    "test": "pnpm -r --parallel test",
+    "typecheck": "pnpm -r --parallel typecheck"
   }
 }
