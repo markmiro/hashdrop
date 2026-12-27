@@ -1,0 +1,35 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { REPO } from "../lib/links.ts";
+const groups: [string, [name: string, url: string, what: string][]][] = [
+  ["Public networks", [
+    ["OpenTimestamps", "https://opentimestamps.org/", "Free timestamps, and the people who run the calendar servers"],
+    ["Bitcoin", "https://bitcoin.org/", "The record the dates rest on"],
+    ["drand and tlock", "https://docs.drand.love/", "Time locks"],
+    ["IPFS", "https://ipfs.tech/", "Files identified by their contents"],
+    ["Base", "https://www.base.org/", "The Ethereum network for predictions and certificates"],
+    ["Blockstream Explorer", "https://blockstream.info/", "Bitcoin block details"],
+    ["mempool.space", "https://mempool.space/", "Bitcoin block details, separately"],
+  ]],
+  ["Software", [
+    ["noble", "https://paulmillr.com/noble/", "Hashing, encryption and signatures"],
+    ["fflate", "https://github.com/101arrowz/fflate", "Zip files"],
+    ["OpenZeppelin Contracts", "https://www.openzeppelin.com/", "The NFT standard used by certificates"],
+    ["Huet", "https://github.com/markmiro/huet", "Every color here, light and dark"],
+    ["Astro", "https://astro.build/", "This website"],
+    ["Tailwind CSS", "https://tailwindcss.com/", "Styles"],
+    ["Tabler Icons", "https://tabler.io/icons", "Icons"],
+  ]],
+];
+---
+<Legal title="Credits" description="The networks and open-source software HashDrop is built on.">
+  <p>HashDrop is mostly other people’s work, put together. Thank you.</p>
+  {groups.map(([title, items]) => <>
+    <h2>{title}</h2>
+    <ul class="list-none! p-0!">
+      {items.map(([name, url, what]) => <li><a href={url}>{name}</a><span class="block text-[0.9375rem] text-huet-70">{what}</span></li>)}
+    </ul>
+  </>)}
+  <h2>People</h2>
+  <p>Everyone who has worked on the code is in the <a href={`${REPO}/graphs/contributors`}>list of contributors</a>.</p>
+</Legal>

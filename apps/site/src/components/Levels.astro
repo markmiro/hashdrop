@@ -1,0 +1,25 @@
+---
+const levels = [
+  { name: "Private", text: "Only the fingerprint is published. You decide if, when and to whom you show the document.", bars: [["Only you, until you share it", false]] },
+  { name: "Timed", text: "A locked copy goes out with the fingerprint. It opens on the date you pick. You can’t open it early for others, or stop it opening.", bars: [["Only you", false], ["Anyone who has the drop", true]] },
+  { name: "Public", text: "The document goes out with its fingerprint.", bars: [["Anyone who has the drop", true]] },
+] as const;
+---
+<div class="space-y-9">
+  <div class="hidden justify-end text-sm text-huet-70 md:grid md:grid-cols-[19rem_1fr] md:gap-x-12" aria-hidden="true">
+    <div class="col-start-2 grid grid-cols-2"><span>From the start</span><span>After the date you pick</span></div>
+  </div>
+  {levels.map(({ name, text, bars }) => (
+    <div class="grid items-center gap-x-12 gap-y-3 md:grid-cols-[19rem_1fr] md:first-of-type:mt-3">
+      <div>
+        <h3 class="text-lg">{name}</h3>
+        <p class="text-[0.9375rem] text-huet-70">{text}</p>
+      </div>
+      <div class="flex text-sm">
+        {bars.map(([who, open]) => (
+          <div class:list={["flex h-11 flex-1 items-center border px-3.5 first:rounded-l-md last:rounded-r-md", open ? "ink border-huet-0" : "border-huet-30"]}>{who}</div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "huet/tailwind.css";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1.5rem; }
+  body { font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { color: var(--huet-100); font-weight: 650; text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--huet-100); outline-offset: 3px; border-radius: 3px; }
+  button { cursor: pointer; }
+}
+
+/* Links in running text. Navigation links set their own look. */
+@utility link {
+  text-decoration: underline;
+  text-decoration-color: var(--huet-40);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 120ms ease;
+  @media (hover: hover) { &:hover { text-decoration-color: currentColor; } }
+}
+
+@utility button {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 550;
+  text-box: trim-both cap alphabetic;
+  transition: transform 140ms var(--ease-out), background-color 120ms ease;
+  &:active { transform: scale(0.97); }
+  @media (hover: hover) { &:hover { background-color: var(--huet-10); } }
+}
+
+/* A row that arrives together, the first part leading. Only on the home page. */
+.arrive { animation: arrive 420ms var(--ease-out) backwards; }
+.arrive:nth-child(2) { animation-delay: 80ms; }
+.arrive:nth-child(3) { animation-delay: 140ms; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes arrive { from { opacity: 0; } }
+  * { transition-duration: 0s !important; }
+}
+
+/* Documentation and legal pages, written in Markdown. */
+.prose {
+  > * + * { margin-top: 1.1em; }
+  h2 { margin-top: 2.2em; font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.01em; }
+  h3 { margin-top: 1.8em; font-size: 1.0625rem; }
+  h2 + *, h3 + * { margin-top: 0.6em; }
+  a:not([class]) { @apply link; }
+  ul, ol { padding-left: 1.4em; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  li::marker { color: var(--huet-60); }
+  li + li { margin-top: 0.4em; }
+  strong, b { color: var(--huet-100); font-weight: 650; }
+  :not(pre) > code { font-family: var(--font-mono); font-size: 0.875em; overflow-wrap: anywhere; }
+  table { width: 100%; font-size: 0.9375rem; line-height: 1.5; border-collapse: collapse; }
+  th { text-align: left; color: var(--huet-100); font-weight: 600; }
+  th, td { padding: 0.65rem 1.25rem 0.65rem 0; vertical-align: top; border-bottom: 1px solid var(--huet-10); }
+  th:last-child, td:last-child { padding-right: 0; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) { padding-inline: 2rem; }
+}

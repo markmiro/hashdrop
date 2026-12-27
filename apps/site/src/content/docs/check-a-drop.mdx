@@ -1,0 +1,80 @@
+---
+order: 6
+title: Check a drop
+description: With the app, or with standard tools and no HashDrop at all.
+---
+import script from "../../../public/check.py?raw";
+import Code from "../../components/Code.astro";
+
+## In the app
+
+Open **Check** and add the drop file, or paste its link. You don’t need an account or a wallet. The app answers two questions:
+
+- **Do the documents fit the fingerprint?** This is worked out on your device.
+- **When was the fingerprint recorded?** The app compares the proof with Bitcoin, as reported by two block explorers that are run separately.
+
+If a date is still waiting, try again in a few hours. The time the author’s own computer gave is never shown as proof, because anyone can change their clock.
+
+## Without HashDrop
+
+You need the drop file and [Python](https://www.python.org/downloads/). The commands are for Mac and Linux.
+
+### 1. Unzip it
+
+A drop file is an ordinary zip. Inside are `receipt.json`, the documents under `files`, and `root.ots`, which is the proof of the date.
+
+### 2. Check the documents
+
+Save this script as <a href="../../check.py" download>check.py</a>. It’s short enough to read first, and uses nothing but Python itself.
+
+<Code><code>{script.trim()}</code></Code>
+
+Run it on the unzipped folder:
+
+```sh
+python3 check.py my-drop
+```
+
+It works out the fingerprint again from the documents and compares it with the one in the receipt. You can check any single document by hand too. Its hash in `receipt.json` is a plain SHA-256:
+
+```sh
+shasum -a 256 my-drop/files/hinge.txt
+```
+
+### 3. Check the date
+
+Install the standard [OpenTimestamps](https://opentimestamps.org/) client, then give it the fingerprint that the script worked out:
+
+```sh
+pip3 install opentimestamps-client
+ots --no-bitcoin verify -d FINGERPRINT my-drop/root.ots
+```
+
+It answers with a Bitcoin block number and a “merkleroot”. Look up that block in any block explorer. If its merkle root is the same, the fingerprint existed by the time shown on that block.
+
+If you run your own Bitcoin node, leave out `--no-bitcoin` and the client checks this for you.
+
+If the client says the digest doesn’t match, the proof belongs to a different drop.
+
+## How the fingerprint is made
+
+Every hash is SHA-256 over a label and a list of parts. Each part has its length in front, so two different inputs can’t run together into the same bytes:
+
+```txt
+H(label, part 1, part 2, …) = SHA-256(
+  "hashdrop/1/" label, one zero byte,
+  length of part 1 (4 bytes, big-endian), part 1,
+  length of part 2 (4 bytes, big-endian), part 2, … )
+```
+
+A drop is a folder whose name is the title. Its hash is the fingerprint.
+
+| What | Hash |
+| --- | --- |
+| File | `H("file", salt, name, type, size (8 bytes), SHA-256 of the file)` |
+| Folder | `H("folder", salt, name, hash of each item in order)` |
+| Another drop | `H("drop", salt, name, its fingerprint)` |
+| Hidden item | Its hash, as given |
+| Prediction | `H("prediction", account (20 bytes), salt, text)` |
+
+The salt is 32 random-looking bytes, different for each item. It stops someone from finding a short document by hashing guesses.

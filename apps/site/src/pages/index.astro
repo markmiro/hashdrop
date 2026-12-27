@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import Changed from "../components/Changed.astro";
+import Download from "../components/Download.astro";
+import Example from "../components/Example.astro";
+import Levels from "../components/Levels.astro";
+import NotLive from "../components/NotLive.astro";
+import Record from "../components/Record.astro";
+import release from "../data/release.json";
+import { link } from "../lib/links.ts";
+
+const to = (path: string) => link(Astro.url.pathname, path);
+const limits = [
+  ["Who wrote it", "It shows that a document existed by a date. Your name isn’t part of that."],
+  ["Whether it’s true", "A false statement gets a fingerprint just as easily as a true one."],
+  ["That you were first", "Someone else may have had the same thing earlier and never recorded it."],
+  ["That it’s your only version", "You could record several versions and show one. Predictions are built to make that visible. Other drops aren’t."],
+];
+---
+<Base description="HashDrop puts a document’s fingerprint on public record, so you can show the document later and prove when it existed.">
+  <div class="wrap pt-10 pb-12 md:pt-16 md:pb-16">
+    <h1 class="max-w-[17em] text-[2.125rem] leading-[1.12] tracking-[-0.025em] md:text-[3.25rem]">Prove you had a document on a date, without showing it</h1>
+    <p class="mt-5 max-w-[36rem] text-lg leading-relaxed">HashDrop puts a fingerprint of your document on public record. When you’re ready, show the document. Anyone can check that it’s the same one, and when it existed.</p>
+    <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a class="ink button" href={to("download/")}>Download</a>
+      <a class="link py-2" href={to("docs/")}>How to use it</a>
+    </div>
+  </div>
+
+  <Example />
+
+  <section class="section wrap">
+    <h2>Change one character and the fingerprint is different</h2>
+    <p class="lede">A fingerprint is a long number worked out from a document. The same document always gives the same number. Nobody can work backwards from it, or make another document that fits. The ring pattern is that number as a picture.</p>
+    <Changed />
+  </section>
+
+  <section class="section wrap">
+    <h2>You choose who can read a drop</h2>
+    <p class="lede">A drop is a document, or a folder of them, with its fingerprint and proof of the date.</p>
+    <Levels />
+  </section>
+
+  <section class="section wrap grid items-start gap-x-16 gap-y-8 md:grid-cols-2">
+    <div>
+      <h2>Predictions can’t be quietly forgotten</h2>
+      <p class="mt-3">A prediction is a short text that stays locked until a date you pick. After that anyone can open it, right or wrong. Each one is numbered and holds a deposit, which you get back when it opens.</p>
+      <p class="mt-4">This makes a fake record slow and costly to build. It doesn’t prove that one account is one person, and a single right call says very little.</p>
+      <div class="mt-6"><NotLive /></div>
+    </div>
+    <Record />
+  </section>
+
+  <section class="section wrap">
+    <h2>What it can’t prove</h2>
+    <dl class="mt-7 grid gap-x-16 gap-y-7 md:grid-cols-2">
+      {limits.map(([what, why]) => <div><dt class="font-semibold text-huet-100">{what}</dt><dd>{why}</dd></div>)}
+    </dl>
+    <p class="mt-8 max-w-[38rem]">It isn’t a backup either. Only the fingerprint is on record, so if you lose the document, there is nothing left to show.</p>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="mb-4">Download</h2>
+    <Download release={release} brief />
+  </section>
+</Base>
+
+<style>
+  .section { margin-top: 5rem; }
+  @media (width >= 48rem) { .section { margin-top: 7rem; } }
+  .section h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .lede { max-width: 38rem; margin: 0.75rem 0 2.25rem; }
+</style>

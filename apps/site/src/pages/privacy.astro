@@ -1,0 +1,30 @@
+---
+import Legal from "../layouts/Legal.astro";
+import Networks from "../components/Networks.astro";
+import { ISSUES, link } from "../lib/links.ts";
+const to = (path: string) => link(Astro.url.pathname, path);
+---
+<Legal title="Privacy" description="What leaves your device when you use HashDrop, and who receives it." draft>
+  <p>We don’t collect anything about you. There is no account, no analytics and no HashDrop server. But the app does talk to public networks that other people run, and they can see some things.</p>
+
+  <h2>What stays on your device</h2>
+  <p>Your drops, your settings and your private documents. The app keeps them in your browser’s storage. We can’t see them, and we can’t get them back for you.</p>
+
+  <h2>What leaves it, and who gets it</h2>
+  <p>Each of these can see your IP address, as any website can, and the following:</p>
+  <Networks />
+  <p>You can change which servers the app uses in its Settings. They have their own privacy policies, and we don’t control what they keep.</p>
+  <p>If you store a drop on IPFS, the service or node you choose receives the whole file, and anyone who has its address can read what’s in it. A timed drop stays locked until its date.</p>
+
+  <h2>Links you share</h2>
+  <p>A share link holds the drop after the <code>#</code> sign. Browsers don’t send that part to the server that hosts the app. It does stay in your browser history, and the service you send the link through can read it.</p>
+
+  <h2>Things that can’t be deleted</h2>
+  <p>What’s on a blockchain is public for good. A wallet address can often be linked to a person, along with everything it has done. If that matters to you, don’t make predictions or certificates with an address people know is yours. Private, timed and public drops don’t need a wallet.</p>
+
+  <h2>This website</h2>
+  <p>It sets no cookies, loads nothing from other companies and doesn’t track you. If you pick a light or dark theme, your browser remembers it on your device. Whoever hosts the copy you’re reading, such as an IPFS gateway, can see your IP address and which pages you open.</p>
+
+  <h2>Contact</h2>
+  <p>Ask on the <a href={ISSUES}>GitHub issues page</a>. It’s public, so don’t post anything private there. See also <a href={to("terms/")}>Terms</a>.</p>
+</Legal>

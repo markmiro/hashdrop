@@ -1,0 +1,14 @@
+---
+import { changed, changedRoot, document, root } from "../lib/example.ts";
+import Mark from "./Mark.astro";
+import Sheet from "./Sheet.astro";
+const versions = [{ doc: document, word: "4 mm", root }, { doc: changed, word: "5 mm", root: changedRoot }];
+---
+<div class="grid gap-x-14 gap-y-10 md:grid-cols-2">
+  {versions.map(({ doc, word, root }) => (
+    <div class="grid grid-cols-[1fr_auto] items-center gap-5">
+      <Sheet {...doc} changed={word} />
+      <Mark root={root} class="size-24 text-huet-100 sm:size-28" />
+    </div>
+  ))}
+</div>

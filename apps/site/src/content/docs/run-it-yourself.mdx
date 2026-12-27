@@ -1,0 +1,61 @@
+---
+order: 9
+title: Run it yourself
+description: From source, from your own IPFS node, or with a test network.
+---
+import { REPO } from "../../lib/links.ts";
+
+You need [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/) 24 or later and [pnpm](https://pnpm.io/installation).
+
+```sh
+git clone https://github.com/markmiro/hashdrop
+cd hashdrop
+pnpm install
+pnpm dev
+```
+
+Open the address it prints.
+
+To make the finished files instead, run this. They end up in `apps/app/dist`, and any web server can serve them.
+
+```sh
+pnpm --filter @hashdrop/app build
+```
+
+## From your own IPFS node
+
+Install [Kubo](https://docs.ipfs.tech/install/command-line/) and start it with `ipfs daemon`. In another window, add the built app:
+
+```sh
+ipfs add -r --cid-version=1 apps/app/dist
+```
+
+The last line it prints has the address of the whole folder, starting with `bafy`. Open it at:
+
+```txt
+http://ADDRESS.ipfs.localhost:8080/
+```
+
+Your node keeps and shares the app for as long as it runs. A released version works the same way: `ipfs pin add` and its address from the [download page](../../download/).
+
+Use the form with the address in front. At `localhost:8080/ipfs/ADDRESS/`, every app and page on your node shares one storage, so another one could read your drops.
+
+## Keep public drops on your node
+
+HashDrop can put drops on IPFS through your own node. Enter `http://127.0.0.1:5001` in **Settings**. The node only listens to pages you allow, so allow the address where you open HashDrop, then restart it:
+
+```sh
+ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["http://ADDRESS.ipfs.localhost:8080"]'
+```
+
+A page you allow can control the whole node, so list only HashDrop. Files stay available while your node, or someone else’s, keeps them.
+
+## Predictions and certificates
+
+These need a contract. To try them without real money, start a test network on your computer, with example data:
+
+```sh
+pnpm chain
+```
+
+Then, in another window, run `pnpm dev`. Nothing you do there is public or worth anything.

@@ -1,0 +1,6 @@
+---
+/** All 64 characters, in rows that are easy to compare by eye. */
+interface Props { value: string; class?: string }
+const { value, class: className } = Astro.props;
+---
+<code class:list={["block font-mono text-[0.8125rem] leading-[1.55] tabular-nums", className]}>{value.match(/.{16}/g)!.map((row) => <span class="block">{row}</span>)}</code>

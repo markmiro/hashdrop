@@ -1,0 +1,22 @@
+---
+/** What a prediction record looks like. The app doesn't say who was right, so neither does this. */
+const rows = [
+  { text: "The bakery on Harbour Street reopens by June.", when: "Opened 1 June" },
+  { text: "Interest rates are cut before August.", when: "Opened 1 August" },
+  { when: "Opens 1 March 2027" },
+];
+---
+<figure>
+  <ol class="border-y border-huet-20">
+    {rows.map(({ text, when }, i) => (
+      <li class="grid grid-cols-[4rem_1fr] gap-x-3 border-huet-10 py-3.5 not-first:border-t">
+        <span class="text-[0.9375rem] tabular-nums text-huet-70">{i + 1} of {rows.length}</span>
+        <div>
+          <p class:list={[text ? "text-huet-100" : "text-huet-70"]}>{text ?? "Locked"}</p>
+          <p class="text-sm text-huet-70">{when}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <figcaption class="mt-3 text-sm text-huet-70">An example record. Nobody can show the first without the other two.</figcaption>
+</figure>

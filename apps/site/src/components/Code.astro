@@ -1,0 +1,7 @@
+---
+import CopyButton from "./CopyButton.astro";
+---
+<div class="desk relative rounded-md">
+  <pre tabindex="0" class="overflow-x-auto py-3 pr-12 pl-4 font-mono text-[0.8125rem] leading-[1.65]"><slot /></pre>
+  <CopyButton class="absolute top-1 right-1" />
+</div>

@@ -1,0 +1,37 @@
+---
+import Legal from "../layouts/Legal.astro";
+import { ISSUES, link, REPO } from "../lib/links.ts";
+const to = (path: string) => link(Astro.url.pathname, path);
+---
+<Legal title="Terms" description="The terms for using HashDrop and this website." draft>
+  <p>These terms cover the HashDrop app and this website. If you don’t agree with them, don’t use HashDrop.</p>
+
+  <h2>What HashDrop is</h2>
+  <p>HashDrop is <a href={REPO}>open-source software</a> under the MIT licence. It runs on your device. There is no account, and no HashDrop server that holds your documents. It uses public networks that other people run, and we don’t control them.</p>
+
+  <h2>No warranty</h2>
+  <p>HashDrop is provided as is. It may have mistakes, and the networks it uses may fail, change or shut down. As far as the law allows, the people who make HashDrop aren’t liable for losses from using it or from not being able to use it. That includes lost documents, lost proofs, lost keys and lost money.</p>
+
+  <h2>Not a notary, and not legal advice</h2>
+  <p>A drop is evidence that a document existed by a certain time. It isn’t notarisation, registration, a patent, a copyright filing or a legally defined electronic timestamp. Whether a court or anyone else accepts it is up to them. Nothing here is legal advice. If something important depends on it, ask a lawyer.</p>
+
+  <h2>What you publish is your responsibility</h2>
+  <p>You decide what you record and share. Only publish what you have the right to publish. Don’t use HashDrop to break the law, to publish other people’s private information, or to harm anyone.</p>
+
+  <h2>Published things can’t be deleted</h2>
+  <p>Fingerprints, predictions, certificates and anything you put on a blockchain stay there. Links, files and copies on IPFS can be kept by anyone who gets them. A timed drop that others have will open on its date. We can’t remove, hide or change any of it, and neither can you.</p>
+
+  <h2>Fees and deposits</h2>
+  <p>Actions on Base cost a network fee, which goes to the network. HashDrop charges nothing.</p>
+  <p>A prediction holds a deposit. The contract returns it to the author’s account if the prediction is opened within 30 days after its date. If it isn’t, the deposit stays in the contract for good. Nobody can withdraw it, so nobody can refund it. The same goes for fees you’ve paid and money sent by mistake.</p>
+
+  <h2>Certificates</h2>
+  <p>A certificate is a token that points to a fingerprint. It isn’t an investment, and it may be worth nothing. It doesn’t carry copyright, ownership of the document, or any promise from us. Sales are between buyer and seller. We aren’t a party to them, and we can’t reverse them.</p>
+  <p>You’re responsible for your wallet, its keys, and any tax you owe.</p>
+
+  <h2>Changes</h2>
+  <p>If these terms change, the new version appears on this page with its date. Earlier versions stay in the <a href={`${REPO}/commits`}>public history</a>.</p>
+
+  <h2>Contact</h2>
+  <p>Ask on the <a href={ISSUES}>GitHub issues page</a>. It’s public, so don’t post anything private there. See also <a href={to("privacy/")}>Privacy</a>.</p>
+</Legal>

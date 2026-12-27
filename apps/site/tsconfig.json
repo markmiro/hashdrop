@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "allowImportingTsExtensions": true, "noUncheckedIndexedAccess": true, "types": ["node"] },
+  "include": [".astro/types.d.ts", "src", "scripts", "test", "astro.config.ts"]
+}

@@ -1,0 +1,32 @@
+---
+order: 2
+title: Private, timed and public
+description: What each kind of drop publishes, and when.
+---
+import Levels from "../../components/Levels.astro";
+
+<Levels />
+
+## Private
+
+Only the fingerprint leaves your device. Nobody can work out the document from it, not even by guessing: a random number is mixed in, so a one-word document is as safe as a long one.
+
+You can show a private drop later, to one person or to everyone, or never.
+
+## Timed
+
+The document is locked on your device before it goes anywhere. The key comes from [drand](https://docs.drand.love/about/), a group of independent organisations that publishes a new random number every three seconds. Your drop is locked to a number that doesn’t exist yet. When its moment comes, the number is published and anyone who has the drop can open it.
+
+- You can’t change the date or call it off once someone else has the drop.
+- HashDrop can’t open it early.
+- If enough of the organisations in drand worked together, they could open it early. If drand shut down before the date, the lock might never open. Keep your own copy.
+
+## Public
+
+The document goes along with the fingerprint, readable from the start.
+
+## “Anyone who has the drop”
+
+HashDrop has no public list of timed or public drops. People can read one once they have its link, its file or its IPFS address. Once it’s out, assume it stays out.
+
+Timed and public drops can hold up to 25 MB. A private drop has no such limit, because only its fingerprint is sent.

@@ -1,0 +1,28 @@
+---
+import Icon from "./Icon.astro";
+/** Copies `value`, or the text of the `<pre>` beside it. */
+interface Props { value?: string; label?: string; class?: string }
+const { value, label = "Copy", class: className } = Astro.props;
+---
+<button type="button" data-copy={value ?? ""} aria-label={label} title={label}
+  class:list={["group hidden size-9 shrink-0 place-items-center rounded-md text-huet-70 transition-[color,transform] duration-100 hover:text-huet-100 active:scale-95 in-[.js]:grid", className]}>
+  <Icon name="copy" class="col-start-1 row-start-1 size-4.5 group-data-copied:invisible" />
+  <Icon name="check" class="invisible col-start-1 row-start-1 size-4.5 text-huet-green group-data-copied:visible" />
+</button>
+
+<script>
+  const status = document.createElement("p");
+  status.className = "sr-only";
+  status.role = "status";
+  document.body.append(status);
+  document.querySelectorAll<HTMLElement>("[data-copy]").forEach((b) => {
+    let timer = 0;
+    b.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(b.dataset.copy || b.parentElement!.querySelector("pre")!.innerText.trimEnd());
+      b.dataset.copied = "";
+      status.textContent = "Copied";
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { delete b.dataset.copied; status.textContent = ""; }, 1500);
+    });
+  });
+</script>

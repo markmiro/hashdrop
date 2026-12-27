@@ -1,0 +1,67 @@
+---
+import "../styles/site.css";
+import { logoPaths, NAME } from "@hashdrop/brand";
+import ThemeSwitch from "../components/ThemeSwitch.astro";
+import { ISSUES, link, REPO } from "../lib/links.ts";
+import { themeStyles } from "../lib/theme.ts";
+
+interface Props { title?: string; description: string }
+const { title, description } = Astro.props;
+const to = (path: string) => link(Astro.url.pathname, path);
+const here = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/?$/, "/").length);
+const fullTitle = title ? `${title} · ${NAME}` : `${NAME}: prove you had a document on a date`;
+
+const header = [["docs/", "Docs"], ["download/", "Download"]] as const;
+const footer = [["terms/", "Terms"], ["privacy/", "Privacy"], ["credits/", "Credits"]] as const;
+const current = (path: string) => (here.startsWith(path) ? "page" : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function(){var r=document.documentElement;r.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")r.dataset.theme=t}catch(e){}})();
+    </script>
+    <style is:inline set:html={themeStyles}></style>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={to("favicon.svg")} />
+    <link rel="icon" type="image/png" sizes="48x48" href={to("favicon.png")} />
+    <link rel="apple-touch-icon" href={to("apple-touch-icon.png")} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {Astro.site && <>
+      <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+      <meta property="og:image" content={new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/") + "social-card.png", Astro.site)} />
+      <meta name="twitter:card" content="summary_large_image" />
+    </>}
+    {/* Fetch a page when the pointer rests on its link. Browsers without this ignore it. */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] })} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#main" class="ink fixed top-3 left-3 z-10 -translate-y-20 rounded px-4 py-2 focus:translate-y-0">Skip to content</a>
+    <header class="wrap flex h-16 items-center justify-between">
+      <a href={to("")} class="-ml-1 flex items-center gap-2 px-1 py-2 font-semibold text-huet-100">
+        <svg viewBox="0 0 100 100" class="size-6" aria-hidden="true" set:html={logoPaths} />{NAME}
+      </a>
+      <nav aria-label="Main" class="-mr-3 flex text-[0.9375rem]">
+        {header.map(([path, label]) => (
+          <a href={to(path)} aria-current={current(path)} class="px-3 py-2.5 text-huet-70 transition-colors duration-100 hover:text-huet-100 aria-[current=page]:text-huet-100">{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" class="flex-1 outline-none" tabindex="-1"><slot /></main>
+    <footer class="wrap mt-24 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 pt-6 pb-10 text-[0.9375rem]">
+      <nav aria-label="Footer" class="-mx-2.5 flex flex-wrap">
+        {footer.map(([path, label]) => (
+          <a href={to(path)} aria-current={current(path)} class="px-2.5 py-2 text-huet-70 transition-colors duration-100 hover:text-huet-100 aria-[current=page]:text-huet-100">{label}</a>
+        ))}
+        <a href={REPO} class="px-2.5 py-2 text-huet-70 transition-colors duration-100 hover:text-huet-100">GitHub</a>
+        <a href={ISSUES} class="px-2.5 py-2 text-huet-70 transition-colors duration-100 hover:text-huet-100">Report a problem</a>
+      </nav>
+      <ThemeSwitch />
+    </footer>
+  </body>
+</html>

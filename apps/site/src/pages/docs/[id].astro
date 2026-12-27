@@ -1,0 +1,30 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Code from "../../components/Code.astro";
+import DocsNav from "../../components/DocsNav.astro";
+import Icon from "../../components/Icon.astro";
+import Ui from "../../components/Ui.astro";
+import { docs } from "../../lib/docs.ts";
+import { link } from "../../lib/links.ts";
+
+export const getStaticPaths = () => docs.map((doc, i) => ({ params: { id: doc.id }, props: { doc, next: docs[i + 1] } }));
+const { doc, next } = Astro.props;
+const { Content } = await render(doc);
+---
+<Base title={doc.data.title} description={doc.data.description}>
+  <div class="wrap grid gap-x-14 pt-4 md:grid-cols-[13rem_minmax(0,42rem)] md:pt-10">
+    <aside>
+      <nav aria-label="Docs" class="sticky top-8 hidden md:block"><DocsNav current={doc.id} /></nav>
+      <details class="desk group mb-8 rounded-md md:hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[0.9375rem] font-semibold text-huet-100 [&::-webkit-details-marker]:hidden">All docs<Icon name="down" class="size-5 group-open:rotate-180" /></summary>
+        <nav aria-label="Docs" class="px-4 pb-3"><DocsNav current={doc.id} /></nav>
+      </details>
+    </aside>
+    <article>
+      <h1 class="text-[2.125rem] leading-tight tracking-[-0.02em]">{doc.data.title}</h1>
+      <div class="prose mt-5"><Content components={{ pre: Code, Ui }} /></div>
+      {next && <p class="mt-14">Next: <a class="link font-semibold text-huet-100" href={link(Astro.url.pathname, `docs/${next.id}/`)}>{next.data.title}</a></p>}
+    </article>
+  </div>
+</Base>
