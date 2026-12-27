@@ -9,6 +9,7 @@ This page is the contract between the parts of the repo. If code and this page d
 | Path | What it is |
 | --- | --- |
 | `packages/core` | The format: hashing, sealing, timestamps, verifying. Plain TypeScript, no UI |
+| `tools/check-drop.py` | A second, separate implementation of checking, in plain Python |
 | `packages/contracts` | `HashDrop.sol` (predictions, certificates) and `Releases.sol` (update notices) |
 | `packages/brand` | Logo, the drop mark, the Huet theme, shared by app and site |
 | `apps/app` | The app. A static page: runs from IPFS, from any web server, or from one HTML file on disk |
@@ -46,6 +47,9 @@ A drop is a tree. The root is always a folder, and its name is the drop's title.
 
 **Showing one document out of many.** Replace every other node with `{ "t": "hidden", "hash": … }`. The root still comes out the same, so a reader can check the one document and sees that others exist, not what they are.
 
+A worked example: secret of 32 zero bytes, title `Example`, one `text/plain` file `yes.txt` containing `Yes` →
+`594ddb367e0ca9aa055551b877931b4cff1e1e9f15f32ed0c5f256a2fc4764a5`
+
 ## The receipt
 
 ```ts
@@ -78,11 +82,11 @@ A share link is `<app>#/d/<base64url(deflate(package))>`. The part after `#` is 
 
 **Bitcoin, through OpenTimestamps (default).** The root goes to several public calendar servers, which combine many hashes into one Bitcoin transaction. Free, no wallet, no account. Confirmed in a few hours. The proof is checked against the block header from two independent block explorers.
 
-**Ethereum (Base).** `HashDrop.sol`. Confirmed in seconds, costs a few cents, needs a wallet. Used by predictions and certificates.
+**Ethereum (Base).** `HashDrop.sol`. Confirmed in seconds, costs less than a cent at December 2026 prices, needs a wallet. Used by predictions and certificates.
 
 ## Time locks
 
-The body is the drop file, encrypted with XChaCha20-Poly1305 under a random key. That key is encrypted with [tlock](https://github.com/drand/tlock-js) to a future round of the drand quicknet. When the round is published, by a group of independent organisations, anyone can derive the key. HashDrop can't open it early and the author can't stop it opening.
+The body is the drop file, encrypted with XChaCha20-Poly1305 under a random key (24-byte nonce first). That key is encrypted with [tlock](https://github.com/drand/tlock-js) to a future round of the drand quicknet. When the round is published, by a group of independent organisations, anyone can derive the key. HashDrop can't open it early and the author can't stop it opening.
 
 ## Contracts
 
@@ -129,12 +133,16 @@ contract Releases {   // anyone can announce; readers only look at the publisher
 
 - Ids include the author, so nobody can take a drop by copying its hash out of the mempool. The same root can be recorded by several people; the earliest is the interesting one.
 - A prediction's root is `H("prediction", author (20 bytes), salt, utf8(text))`. The contract recomputes it in `open`. Because the author is inside, copying someone's sealed prediction gives you something that can never open.
+- Example: author `0x1111…11`, salt `22…22`, text `Rain on Tuesday` → `60cf5ad92246290575963aa2bcacd9fe6852a9b6c7c87a160963d25b37fec60c`.
 - `sealed_` is the time-locked `{ salt, text }`, at most 2,048 bytes, stored in the event. It is on chain so the author can't make a wrong prediction disappear by taking a file offline. `block_` lets a client fetch that one event from any RPC without scanning.
 - `opensAt` must be 1 hour to 5 years away.
 - Opened within `GRACE`: the deposit goes back to the **author**, whoever sent the transaction. Later: it still opens, but the deposit stays in the contract for good. Nobody can withdraw it.
+- `stats.opened` includes late ones. `stats.bonded` counts deposits until a prediction is opened, so it includes those already lost by being more than `GRACE` late.
+- The contract can't check what is inside `sealed_`. A client should read the locked round from it, warn if that is later than `opensAt`, and count due, unopened predictions as part of the record.
+- Payments are sent with at most 50,000 gas. If one fails, the amount is added to `owed`.
 - No owner, no fee, no upgrade, no pause.
-- A certificate (the NFT) can be sold. Authorship can't: `author` never changes and the prediction record follows the author, so nobody can buy a track record.
-- `tokenURI` is fully on chain: JSON with an SVG drop mark.
+- A certificate (the NFT) can be sold. Authorship can't: `author` never changes and the prediction record follows the author, so nobody can buy a track record. Any transfer removes the listing.
+- `tokenURI` is fully on chain: JSON with an SVG drop mark, ink on a paper square so it shows on light and dark pages.
 
 ## Keeping predictions honest
 
