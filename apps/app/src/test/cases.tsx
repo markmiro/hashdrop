@@ -1,4 +1,4 @@
-import { redact, type Receipt, shareable } from "@hashdrop/core";
+import { type Contents, redact, type Receipt, shareable } from "@hashdrop/core";
 import { IconBell, IconDownload, IconFolder, IconLock } from "@tabler/icons-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { add, draft, emptyDraft, folder, note } from "../lib/draft.ts";
@@ -190,10 +190,10 @@ function Messages() {
 }
 function Verdicts() {
   const at = new Date(Date.now() - 40 * 86400_000), later = new Date(Date.now() + 40 * 86400_000);
-  const match = { status: "match", hidden: 0 } as never, sealed = { status: "sealed" } as never, wrong = { status: "mismatch" } as never;
+  const match: Contents = { status: "match", hidden: 0, missing: [] }, sealed: Contents = { status: "sealed" }, wrong: Contents = { status: "mismatch" };
   const list = [
     say(match, { s: "confirmed", time: at }), say(match, { s: "confirmed", time: at }, { prediction: true }), say(sealed, { s: "confirmed", time: at }), say(sealed, { s: "confirmed", time: at }, { lockedUntil: later }),
-    say(match, { s: "checking" }), say(match, { s: "recording" }, { own: true }), say(match, { s: "waiting" }), say(match, { s: "waiting" }, { own: true }), say(match, { s: "none" }), say(match, { s: "none" }, { own: true }), say(match, { s: "unreachable" }),
+    say(match, { s: "checking" }), say(match, { s: "recording" }, { own: true }), say({ status: "match", hidden: 0, missing: ["0", "1"] }, { s: "confirmed", time: at }), say(match, { s: "waiting" }), say(match, { s: "waiting" }, { own: true }), say(match, { s: "none" }), say(match, { s: "none" }, { own: true }), say(match, { s: "unreachable" }),
     say(match, { s: "failed", reason: "The Bitcoin block it points to doesn't hold this fingerprint" }), say(wrong, { s: "confirmed", time: at }),
   ];
   return <div className="grid max-w-3xl gap-3">{list.map((s, i) => <Verdict key={i} said={s} />)}</div>;
