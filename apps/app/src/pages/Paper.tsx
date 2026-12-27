@@ -28,7 +28,7 @@ export function Paper({ root }: { root: string }) {
         <Button kind="main" size="sm" icon={<IconPrinter size={16} />} onClick={() => print()}>Print or save as PDF</Button>
       </div>
       {/* Paper is white, whatever the theme. */}
-      <article className="rounded-xl border border-[#ccc] bg-white p-6 text-[14px] text-[#1b2329] [color-scheme:light] sm:p-10 print:rounded-none print:border-0 print:p-0">
+      <article className="rounded-xl border border-[#ccc] bg-[#fff] p-6 text-[14px] text-[#1b2329] [color-scheme:light] sm:p-10 print:rounded-none print:border-0 print:p-0">
         <header className="flex items-start gap-5">
           <Mark root={root} className="size-20" />
           <div className="min-w-0 grow">
@@ -49,7 +49,7 @@ export function Paper({ root }: { root: string }) {
             <tbody>
               {rows.map(({ node, path, depth }) => (
                 <tr key={path} className="border-t border-[#ddd] align-top break-inside-avoid">
-                  <td className="w-2/5 py-1.5 pr-4 [overflow-wrap:anywhere]" style={{ paddingLeft: (depth - 1) * 14 }}>{node.name}{node.t === "folder" && "/"}{node.t === "file" && <span className="text-[#667]"> {formatSize(node.size)}</span>}</td>
+                  <td className="w-2/5 py-1.5 pr-4 [overflow-wrap:anywhere]" style={{ paddingLeft: (depth - 1) * 14 }}>{node.name}{node.t === "folder" && "/"}{node.t === "file" && <span className="text-[#556]"> {formatSize(node.size)}</span>}</td>
                   <td className="py-1.5 font-mono text-[11px] leading-4 break-all">{node.t === "file" ? node.hash : node.t === "drop" ? `Another drop: ${node.root}` : ""}</td>
                 </tr>
               ))}

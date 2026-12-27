@@ -21,6 +21,7 @@ const Predict = lazy(() => predict().then((m) => ({ default: m.Predict })));
 const RecordPage = lazy(() => predict().then((m) => ({ default: m.RecordPage })));
 const PredictionPage = lazy(() => predict().then((m) => ({ default: m.PredictionPage })));
 const Tests = __TEST_PAGES__ ? lazy(() => import("./test/index.tsx").then((m) => ({ default: m.Tests }))) : null;
+const Bare = __TEST_PAGES__ ? lazy(() => import("./test/cases.tsx").then((m) => ({ default: m.Bare }))) : null;
 
 const NAV: [to: string, label: string, short: string][] = [["", "New drop", "New"], ...(network ? [["predict", "Predict", "Predict"] as [string, string, string]] : []), ["drops", "Your drops", "Drops"], ["check", "Check", "Check"]];
 
@@ -51,7 +52,8 @@ function page(route: string): ReactNode {
     case "record": return <RecordPage key={second} address={second} />;
     case "p": return <PredictionPage key={route} chainId={second} id={third} />;
     case "settings": return <Settings />;
-    case "test": if (Tests) return <Tests name={second} />;
+    case "test": if (Tests) return <Tests name={second} state={decodeURIComponent(third)} />; break;
+    case "bare": if (Bare) return <Bare name={second} state={decodeURIComponent(third)} />;
   }
   return <div className="grid min-h-72 place-content-center justify-items-center gap-4"><h1 className="text-xl font-semibold">There's nothing here</h1><LinkButton href={href("")}>Make a drop</LinkButton></div>;
 }
@@ -62,7 +64,7 @@ export function App() {
   const problem = useStore(storageError);
   const here = top === "new" ? "" : top === "drop" || top === "kept" || top === "paper" ? "drops" : top === "d" || top === "ipfs" || top === "view" ? "check" : top === "p" || top === "record" ? "predict" : top;
   useEffect(() => { scrollTo(0, 0); }, [route]);
-  if (top === "test") return <Tooltip.Provider delay={400}><Suspense>{page(route)}</Suspense><Toasts /></Tooltip.Provider>;
+  if (top === "test" || top === "bare") return <Tooltip.Provider delay={400}><Suspense>{page(route)}</Suspense><Toasts /></Tooltip.Provider>;
 
   return (
     <Tooltip.Provider delay={400}>

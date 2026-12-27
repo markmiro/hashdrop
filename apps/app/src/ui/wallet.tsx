@@ -6,7 +6,7 @@ import { LOCAL, network } from "../lib/network.ts";
 import { href } from "../lib/router.ts";
 import { useStore } from "../lib/store.ts";
 import { MenuItem } from "./menu.tsx";
-import { Button, cx, Dialog, Notice, toast } from "./kit.tsx";
+import { Button, cx, Dialog, layer, Notice, toast } from "./kit.tsx";
 
 export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -17,7 +17,7 @@ export function AccountButton({ className }: { className?: string }) {
   return (
     <Menu.Root>
       <Menu.Trigger render={<Button size="sm" className={className} icon={<IconWallet size={16} />} />}><span className="font-mono">{shortAddress(me.address)}</span></Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal container={layer}>
         <Menu.Positioner align="end" sideOffset={6} className="z-40">
           <Menu.Popup className="pop min-w-52 rounded-lg border huet-bg-0 huet-border-20 p-1 shadow-lg outline-none">
             <p className="px-2.5 py-1.5 text-xs huet-text-60">{me.via}</p>

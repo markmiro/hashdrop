@@ -1,5 +1,5 @@
 import { createPrediction, MAX_SEALED, type Receipt, sealedSize } from "@hashdrop/core";
-import { IconAlertTriangle, IconLock } from "@tabler/icons-react";
+import { IconLock } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import {
   account, buy, everythingBy, formatEther, getOne, GRACE, idOf, isAddress, latest, minBond, mint, type OnChain, type Opened, openOnChain, owedTo,
@@ -10,7 +10,7 @@ import { formatDay, formatRelative, formatTime, plural } from "../lib/format.ts"
 import { network, networks } from "../lib/network.ts";
 import { go, href } from "../lib/router.ts";
 import { createStore, useStore } from "../lib/store.ts";
-import { Button, CopyButton, cx, Dialog, Field, Fingerprint, inputClass, Mark, Notice, PageTitle, Segments, Spinner, toast } from "../ui/kit.tsx";
+import { Bad, Button, CopyButton, cx, Dialog, Field, Fingerprint, inputClass, Mark, Notice, PageTitle, Segments, Spinner, toast } from "../ui/kit.tsx";
 import { inAMonth, OpensAt } from "../ui/opens.tsx";
 import { AccountButton, ConnectDialog, shortAddress } from "../ui/wallet.tsx";
 
@@ -130,7 +130,7 @@ export function usePrediction(d: OnChain): Shown {
 
 export function PredictionText({ d, shown, big }: { d: OnChain; shown: Shown; big?: boolean }) {
   if (shown.s === "open") return <p dir="auto" className={cx("whitespace-pre-wrap [overflow-wrap:anywhere] [unicode-bidi:isolate]", big ? "text-xl leading-8" : "text-[17px] leading-7")}>{shown.opened.text}</p>;
-  if (shown.s === "junk") return <p className="flex items-start gap-2 huet-text-red-100"><IconAlertTriangle size={19} className="mt-0.5 shrink-0" /><span>{d.opensAt > seconds() ? "Nobody but the author can open this" : "Can't be opened"}. {shown.why}.</span></p>;
+  if (shown.s === "junk") return <p><Bad>{d.opensAt > seconds() ? "Nobody but the author can open this" : "Can't be opened"}. {shown.why}.</Bad></p>;
   if (shown.s === "reading") return <p className="flex items-center gap-2 huet-text-60"><Spinner />Opening</p>;
   if (shown.s === "offline") return <p className="huet-text-70">{shown.why}</p>;
   return <p className="flex items-center gap-2 huet-text-70"><IconLock size={18} stroke={1.7} />Locked until {formatDay(d.opensAt * 1000)}</p>;
@@ -145,8 +145,9 @@ export function statusOf(d: OnChain, shown: Shown): { text: string; bad?: boolea
   return shown.s === "junk" ? { text: "Due, and can't be opened", bad: true } : { text: `Due ${formatRelative(d.opensAt * 1000)}, deposit still held` };
 }
 
-export function PredictionCard({ d, total, noAuthor }: { d: OnChain; total?: number; noAuthor?: boolean }) {
-  const shown = usePrediction(d);
+type CardProps = { d: OnChain; total?: number; noAuthor?: boolean };
+const PredictionCard = (p: CardProps) => <PredictionRow {...p} shown={usePrediction(p.d)} />;
+export function PredictionRow({ d, shown, total, noAuthor }: CardProps & { shown: Shown }) {
   const status = statusOf(d, shown);
   return (
     <li className="relative flex gap-4 rounded-xl border huet-border-20 p-4 hover:huet-bg-5 sm:p-5">
@@ -155,9 +156,9 @@ export function PredictionCard({ d, total, noAuthor }: { d: OnChain; total?: num
         <PredictionText d={d} shown={shown} />
         <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm huet-text-60">
           <a className="font-medium huet-text-80 after:absolute after:inset-0" href={href(`p/${network!.chainId}/${d.id}`)}>Prediction {d.number}{total !== undefined && ` of ${total}`}</a>
-          {!noAuthor && <a className="relative font-mono text-[13px] hover:underline" href={href(`record/${d.author}`)}>{shortAddress(d.author)}</a>}
+          {!noAuthor && <a className="relative -my-1.5 py-1.5 font-mono text-[13px] hover:underline" href={href(`record/${d.author}`)}>{shortAddress(d.author)}</a>}
           <span>Made {formatDay(d.at * 1000)}</span>
-          <span className={cx(status.bad && "huet-text-red-100")}>{status.text}</span>
+          {status.bad ? <Bad>{status.text}</Bad> : <span>{status.text}</span>}
           {d.price > 0n && <span className="huet-text-80">For sale, {eth(d.price)}</span>}
         </p>
       </div>
@@ -216,6 +217,22 @@ export function RecordPage({ address }: { address: string }) {
   if (!isAddress(address, { strict: false })) return <Notice tone="bad" title="That isn't an account address" />;
   return <Account address={address} />;
 }
+export function Tally({ all }: { all: OnChain[] }) {
+  const now = seconds();
+  const n = (f: (d: OnChain) => boolean) => all.filter(f).length;
+  return (
+    <>
+      <dl className="grid grid-cols-3 overflow-hidden rounded-xl border huet-border-20 text-center">
+        {([["Opened", n((d) => !!d.openedAt)], ["Still locked", n((d) => !d.openedAt && d.opensAt > now)], ["Due, not opened", n((d) => !d.openedAt && d.opensAt <= now)]] as const).map(([k, v]) => (
+          <div key={k} className="grid content-start gap-0.5 px-2 py-3.5"><dd className={cx("text-2xl font-semibold tabular-nums", k.startsWith("Due") && v > 0 && "huet-text-red-100")}>{v.toLocaleString()}</dd><dt className="text-sm huet-text-70">{k}</dt></div>
+        ))}
+      </dl>
+      <Notice>
+        {all.length === 1 ? "This is the only prediction this account has made." : `These are all ${all.length.toLocaleString()} predictions this account has made, hits and misses.`} It can't leave any out, but the same person may have other accounts. {all.length < 6 && `Someone with ${2 ** all.length} accounts can always have one that got ${all.length === 1 ? "a yes-or-no question" : `${all.length} yes-or-no questions`} right, so a record this short says little.`}
+      </Notice>
+    </>
+  );
+}
 function Account({ address }: { address: `0x${string}` }) {
   const me = useStore(account);
   const version = useStore(changes);
@@ -225,12 +242,6 @@ function Account({ address }: { address: `0x${string}` }) {
   const mine = me?.address.toLowerCase() === address.toLowerCase();
   useEffect(() => { if (mine) void owedTo(address).then(setOwed, () => {}); }, [mine, address, version]);
   const all = list?.filter((d) => d.number > 0);
-  const now = seconds();
-  const tally = all && {
-    opened: all.filter((d) => d.openedAt).length,
-    sealed: all.filter((d) => !d.openedAt && d.opensAt > now).length,
-    due: all.filter((d) => !d.openedAt && d.opensAt <= now).length,
-  };
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <div>
@@ -239,14 +250,7 @@ function Account({ address }: { address: `0x${string}` }) {
       </div>
       {error ? <Failed retry={refresh} /> : !all ? <Loading /> : !all.length ? <p className="py-10 text-center huet-text-60">This account hasn't made any predictions.</p> : (
         <>
-          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border huet-border-20 text-center">
-            {([["Opened", tally!.opened], ["Still locked", tally!.sealed], ["Due, not opened", tally!.due]] as const).map(([k, v]) => (
-              <div key={k} className="grid gap-0.5 px-2 py-3.5"><dd className={cx("text-2xl font-semibold tabular-nums", k.startsWith("Due") && v > 0 && "huet-text-red-100")}>{v}</dd><dt className="text-sm huet-text-70">{k}</dt></div>
-            ))}
-          </dl>
-          <Notice>
-            {all.length === 1 ? "This is the only prediction this account has made." : `This is all ${all.length} predictions this account has made, hits and misses.`} It can't leave any out, but the same person may have other accounts. {all.length < 5 && `With ${2 ** all.length} accounts, one of them is always right on ${plural(all.length, "yes-or-no question")}, so a record this short says little.`}
-          </Notice>
+          <Tally all={all} />
           {owed > 0n && <Notice tone="good" title={`${eth(owed)} is waiting for you`} action={<Button size="sm" busy={busy === "withdraw"} onClick={() => void run("withdraw", withdraw, "Collected")}>Collect</Button>}>A payment to this account didn't go through, so the contract kept it for you.</Notice>}
           <ul className="grid gap-3">{all.map((d) => <PredictionCard key={d.id} d={d} total={all.length} noAuthor />)}</ul>
         </>
@@ -280,10 +284,10 @@ function Single({ id }: { id: `0x${string}` }) {
   if (state.error) return <Failed retry={() => void load()} />;
   if (state.none) return <Notice title="There's no such record on this network" />;
   if (!state.d) return <Loading />;
-  return <SingleBody d={state.d} total={state.total!} />;
+  return <Opening d={state.d} total={state.total!} />;
 }
-function SingleBody({ d, total }: { d: OnChain; total: number }) {
-  const shown = usePrediction(d);
+const Opening = (p: { d: OnChain; total: number }) => <SingleBody {...p} shown={usePrediction(p.d)} />;
+export function SingleBody({ d, total, shown }: { d: OnChain; total: number; shown: Shown }) {
   const status = statusOf(d, shown);
   const me = useStore(account);
   const [busy, run] = useSend();
@@ -292,8 +296,8 @@ function SingleBody({ d, total }: { d: OnChain; total: number }) {
   const facts: [string, ReactNode][] = [
     ["Made", formatTime(d.at * 1000)],
     ["Opens", formatTime(d.opensAt * 1000)],
-    ["Status", <span className={cx(status.bad && "huet-text-red-100")}>{status.text}</span>],
-    ["Deposit", eth(d.bond)],
+    ["Status", status.bad ? <Bad>{status.text}</Bad> : <span>{status.text}</span>],
+    ["Deposit", `${eth(d.bond)}, ${d.openedAt && d.openedAt <= d.opensAt + GRACE ? "returned" : seconds() > d.opensAt + GRACE ? "lost" : "held until it opens"}`],
     ["Author", <a className="font-mono text-sm break-all underline underline-offset-2" href={href(`record/${d.author}`)}>{d.author}</a>],
   ];
   return (
@@ -302,7 +306,7 @@ function SingleBody({ d, total }: { d: OnChain; total: number }) {
         <Mark root={d.root} className="size-14 sm:size-16" />
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Prediction {d.number} of {total}</h1>
-          <p className="huet-text-70">by <a className="font-mono text-sm underline underline-offset-2" href={href(`record/${d.author}`)}>{shortAddress(d.author)}</a>. See the other {total - 1 === 1 ? "one" : total > 1 ? total - 1 : "predictions"} before you judge it.</p>
+          <p className="huet-text-70">by <a className="font-mono text-sm underline underline-offset-2" href={href(`record/${d.author}`)}>{shortAddress(d.author)}</a>. {total > 1 ? `See the other ${total === 2 ? "one" : total - 1} before you judge it.` : "It's the only one this account has made."}</p>
         </div>
       </header>
       <div className="rounded-xl border huet-border-20 p-5 sm:p-6"><PredictionText d={d} shown={shown} big /></div>

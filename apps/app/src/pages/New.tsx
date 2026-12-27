@@ -8,10 +8,10 @@ import { fromFolderInput, fromTransfer } from "../lib/files.ts";
 import { formatShort, formatSize, plural } from "../lib/format.ts";
 import { go } from "../lib/router.ts";
 import { useStore } from "../lib/store.ts";
-import { DocIcon } from "../ui/docs.tsx";
+import { DocIcon, indent } from "../ui/docs.tsx";
 import { inAMonth, OpensAt } from "../ui/opens.tsx";
 import { MenuItem } from "../ui/menu.tsx";
-import { Button, Choices, cx, Dialog, Mark, Notice, toast } from "../ui/kit.tsx";
+import { Bad, Button, Choices, cx, Dialog, layer, Mark, Notice, toast } from "../ui/kit.tsx";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -145,7 +145,7 @@ export function New({ after }: { after?: string | undefined }) {
             <AddButtons onEmbed={() => setEmbedding({})} withNote={!single} />
           </div>
         </div>
-        {shown.items && <p role="alert" className="text-sm huet-text-red-100">{shown.items}</p>}
+        {shown.items && <p role="alert" className="text-sm"><Bad>{shown.items}</Bad></p>}
       </div>
 
       <div className="grid gap-6 lg:sticky lg:top-6">
@@ -238,7 +238,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
 
   return (
     <li>
-      <div className={cx("group flex min-h-10 items-center gap-2 rounded-md pr-1 text-[15px] hover:huet-bg-5", over && "outline-2 outline-huet-blue")} style={{ paddingInlineStart: 8 + depth * 20 }} {...(dropInto || {})}>
+      <div className={cx("group flex min-h-10 items-center gap-2 rounded-md pr-1 text-[15px] hover:huet-bg-5", over && "outline-2 outline-huet-blue")} style={{ paddingInlineStart: indent(depth) }} {...(dropInto || {})}>
         {item.t === "folder" ? <IconFolder size={18} stroke={1.6} className="pointer-events-none shrink-0 huet-text-60" />
           : item.t === "drop" ? <Mark root={item.root} className="size-[18px]" />
           : <DocIcon type={item.t === "note" ? "text/plain" : item.file.type} name={item.name} />}
@@ -255,7 +255,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
           {(pick) => (
             <Menu.Root>
               <Menu.Trigger render={<button type="button" aria-label={`More for ${item.name}`} className="press grid size-9 shrink-0 place-items-center rounded-md huet-text-60 hover:huet-bg-10 hover:huet-text-100 data-popup-open:huet-bg-10" />}><IconDots size={17} /></Menu.Trigger>
-              <Menu.Portal>
+              <Menu.Portal container={layer}>
                 <Menu.Positioner align="end" sideOffset={4} className="z-40">
                   <Menu.Popup className="pop min-w-44 rounded-lg border huet-bg-0 huet-border-20 p-1 shadow-lg outline-none">
                     <MenuItem onClick={() => setRenaming(true)}>Rename</MenuItem>
@@ -265,7 +265,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
                       <MenuItem onClick={() => { add([folder()], item.id); setOpen(true); }}>New folder here</MenuItem>
                       <MenuItem onClick={() => onEmbed(item.id)}>Add a drop here</MenuItem>
                     </>}
-                    <MenuItem className="huet-text-red-100" onClick={remove}>Remove</MenuItem>
+                    <MenuItem className="data-highlighted:huet-bg-red-10" onClick={remove}>Remove</MenuItem>
                   </Menu.Popup>
                 </Menu.Positioner>
               </Menu.Portal>
@@ -275,12 +275,12 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
       </div>
       {item.t === "note" && open && (
         <textarea aria-label={`Text of ${item.name}`} value={item.text} placeholder="Write something" onChange={(e) => updateItem(item.id, (i) => ({ ...i, text: e.target.value }) as Item)}
-          className="mb-2 block min-h-20 w-full resize-none bg-transparent py-1 pr-3 text-base leading-6 outline-none [field-sizing:content] placeholder:huet-text-50" style={{ paddingInlineStart: 34 + depth * 20 }} />
+          className="mb-2 block min-h-20 w-full resize-none bg-transparent py-1 pr-3 text-base leading-6 outline-none [field-sizing:content] placeholder:huet-text-50" style={{ paddingInlineStart: indent(depth, 34) }} />
       )}
       {item.t === "folder" && open && (
         <ul>
           {item.children.map((c) => <ItemRow key={c.id} item={c} depth={depth + 1} onEmbed={onEmbed} />)}
-          {!item.children.length && <li className="flex min-h-9 items-center text-sm huet-text-60" style={{ paddingInlineStart: 34 + depth * 20 }}>Empty folder</li>}
+          {!item.children.length && <li className="flex min-h-9 items-center text-sm huet-text-60" style={{ paddingInlineStart: indent(depth, 34) }}>Empty folder</li>}
         </ul>
       )}
     </li>

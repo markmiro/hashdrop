@@ -18,6 +18,9 @@
   p { text-wrap: pretty; }
   button, [role="button"], a, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), [role="button"], label:has(input) { cursor: pointer; }
+  /* A column never grows past its container because of one long word. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  :root { --step: 20px; @media (width < 40rem) { --step: 12px; } }
   :focus-visible { outline: 2px solid var(--huet-blue); outline-offset: 2px; }
   ::selection { background: color-mix(in oklab, var(--huet-blue) 28%, transparent); }
   [hidden] { display: none !important; }

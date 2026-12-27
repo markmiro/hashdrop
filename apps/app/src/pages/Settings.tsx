@@ -1,6 +1,7 @@
 import type { Storage } from "@hashdrop/core";
 import { IconBrightnessHalf, IconMoon, IconSun } from "@tabler/icons-react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
+import { type Network, network, rpcSetting } from "../lib/network.ts";
 import { storageSetting } from "../lib/settings.ts";
 import { useStore } from "../lib/store.ts";
 import { brandTheme, type Mode, resetTheme, setMode, setTheme, useIsDark, useMode, useTheme } from "../lib/theme.ts";
@@ -36,6 +37,7 @@ export function Settings() {
         </div>
       </Section>
       <StorageSection />
+      {network && <ServerSection n={network} />}
     </div>
   );
 }
@@ -67,6 +69,23 @@ function StorageSection() {
           <div><Button type="submit">Save</Button></div>
         </form>
       )}
+    </Section>
+  );
+}
+
+function ServerSection({ n }: { n: Network }) {
+  const saved = useStore(rpcSetting)[n.chainId] ?? "";
+  const [url, setUrl] = useState(saved);
+  return (
+    <Section title="Ethereum server" text={`Reads and sends predictions and certificates on ${n.name}. Leave it empty to use public ones, which can see your internet address and what you look up.`}>
+      <form className="grid w-full max-w-md gap-3" onSubmit={(e) => {
+        e.preventDefault();
+        rpcSetting.set(({ [n.chainId]: _, ...rest }) => (url.trim() ? { ...rest, [n.chainId]: url.trim() } : rest));
+        toast(url.trim() ? "Saved on this device" : "Using the public servers");
+      }}>
+        <Field label="Server address (RPC)">{(p) => <input {...p} type="url" className={inputClass} placeholder={n.rpcs[0]} value={url} onChange={(e) => setUrl(e.target.value)} />}</Field>
+        <div><Button type="submit">Save</Button></div>
+      </form>
     </Section>
   );
 }
