@@ -1,0 +1,16 @@
+{
+  "name": "@hashdrop/release",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./make.ts",
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
+  "dependencies": {
+    "@hashdrop/contracts": "workspace:*",
+    "@hashdrop/core": "workspace:*",
+    "@noble/curves": "^2.2.0",
+    "fflate": "^0.8.4",
+    "kubo": "0.43.2"
+  },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^7.1.2", "vitest": "^5.1.2" }
+}

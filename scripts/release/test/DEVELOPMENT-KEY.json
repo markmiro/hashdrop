@@ -1,0 +1,5 @@
+{
+  "note": "For tests only. This private key is public, so a signature made with it proves nothing.",
+  "publicKey": "a164bc984d61589101467541084d127fe660f2cd50e679fca76553ede0bcf8bb",
+  "privateKey": "6ebc3395b5e2f085536f961945ee2091171ab98f2694ba89abe0c885ffe93269"
+}
