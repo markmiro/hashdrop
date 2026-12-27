@@ -80,7 +80,7 @@ export function App() {
       <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-6">
         <header className="no-print flex h-16 items-center gap-1 sm:gap-2">
           <a href={href("")} aria-label="HashDrop" className="press flex items-center gap-2 rounded-md font-semibold tracking-tight">
-            <svg viewBox="0 0 100 100" className="size-7 huet-text-blue-100" aria-hidden dangerouslySetInnerHTML={{ __html: logoPaths }} />
+            <svg viewBox="0 0 100 100" className="size-7" aria-hidden dangerouslySetInnerHTML={{ __html: logoPaths }} />
             <span className="hidden sm:inline">HashDrop</span>
           </a>
           <UpdateNotice />

@@ -38,12 +38,13 @@ export function DocTree({ node, ...rest }: TreeProps) {
   if (node.t !== "folder") return null;
   return (
     <ul aria-label="Documents">
-      {node.children.map((c, i) => <Row key={i} node={c} path={`${i}`} depth={0} open={count(node) <= 40} {...rest} />)}
+      {node.children.map((c, i) => <Row key={i} node={c} path={`${i}`} depth={0} open={count(node) <= 40} flat={!node.children.some((n) => n.t === "folder")} {...rest} />)}
     </ul>
   );
 }
 
-function Row({ node, path, depth, open: startOpen, ...rest }: Omit<TreeProps, "node"> & { node: Node; path: string; depth: number; open: boolean }) {
+/** `flat`: no folders here, so no room is kept for their arrows. */
+function Row({ node, path, depth, open: startOpen, flat, ...rest }: Omit<TreeProps, "node"> & { node: Node; path: string; depth: number; open: boolean; flat: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const { selected, onSelect, picked, onPick, dropLink } = rest;
   const isFolder = node.t === "folder";
@@ -61,7 +62,7 @@ function Row({ node, path, depth, open: startOpen, ...rest }: Omit<TreeProps, "n
 
   const body = (
     <>
-      {!picked && (isFolder ? <IconChevronRight size={16} className={cx("shrink-0 huet-text-60 transition-transform duration-150 ease-out", open && "rotate-90")} /> : <span className="w-4 shrink-0" />)}
+      {!picked && (isFolder ? <IconChevronRight size={16} className={cx("shrink-0 huet-text-60 transition-transform duration-150 ease-out", open && "rotate-90")} /> : !flat && <span className="w-4 shrink-0" />)}
       {node.t === "folder" ? <IconFolder size={18} stroke={1.6} className="shrink-0 huet-text-60" />
         : node.t === "drop" ? <Mark root={node.root} className="size-[18px]" />
         : node.t === "hidden" ? <IconEyeOff size={18} stroke={1.6} className="shrink-0 huet-text-50" />
@@ -96,7 +97,7 @@ function Row({ node, path, depth, open: startOpen, ...rest }: Omit<TreeProps, "n
       )}
       {isFolder && open && (
         <ul>
-          {node.children.map((c, i) => <Row key={i} node={c} path={childPath(path, i)} depth={depth + 1} open={startOpen} {...rest} />)}
+          {node.children.map((c, i) => <Row key={i} node={c} path={childPath(path, i)} depth={depth + 1} open={startOpen} flat={false} {...rest} />)}
           {!node.children.length && <li className="flex min-h-9 items-center text-sm huet-text-60" style={{ paddingInlineStart: indent(depth + 1, 32) }}>Empty folder</li>}
         </ul>
       )}
