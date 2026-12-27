@@ -4,6 +4,8 @@ import { defineConfig } from "@playwright/test";
 const port = 47913;
 export default defineConfig({
   testDir: "e2e",
+  // Those need an IPFS node: pnpm e2e:updates.
+  testIgnore: "updates*",
   fullyParallel: true,
   workers: process.env.CI ? 2 : 5,
   timeout: 30_000,

@@ -3,9 +3,11 @@ import { IconBrightnessHalf, IconMoon, IconSun } from "@tabler/icons-react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { type Network, network, rpcSetting } from "../lib/network.ts";
 import { storageSetting } from "../lib/settings.ts";
+import { href } from "../lib/router.ts";
 import { useStore } from "../lib/store.ts";
 import { brandTheme, type Mode, resetTheme, setMode, setTheme, useIsDark, useMode, useTheme } from "../lib/theme.ts";
-import { Button, Field, inputClass, PageTitle, Segments, toast } from "../ui/kit.tsx";
+import { useUpdates, VERSION } from "../lib/updates.ts";
+import { Button, Field, inputClass, LinkButton, PageTitle, Segments, toast } from "../ui/kit.tsx";
 
 const ThemePicker = lazy(() => import("huet-react").then((m) => ({ default: m.EmbeddedThemeConfigurator })));
 
@@ -38,7 +40,17 @@ export function Settings() {
       </Section>
       <StorageSection />
       {network && <ServerSection n={network} />}
+      <UpdatesSection />
     </div>
+  );
+}
+
+function UpdatesSection() {
+  const { newer } = useUpdates();
+  return (
+    <Section title="Updates" text={`This is version ${VERSION}. It stays the same until you choose another.`}>
+      <LinkButton href={href("updates")}>{newer ? `See version ${newer.version}` : "Updates"}</LinkButton>
+    </Section>
   );
 }
 

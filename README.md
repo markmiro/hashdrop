@@ -27,6 +27,7 @@ With the app running, open `#/test` for every part of the interface in every sta
 pnpm typecheck
 pnpm test                                # format, contracts, app
 pnpm --filter @hashdrop/app e2e          # real browsers: the main flows, and every test page checked for faults
+pnpm --filter @hashdrop/app e2e:updates  # two versions on an offline IPFS node, and moving between them
 LIVE=1 pnpm --filter @hashdrop/core test # also uses the real Bitcoin timestamp and time lock networks
 ```
 
@@ -39,9 +40,10 @@ LIVE=1 pnpm --filter @hashdrop/core test # also uses the real Bitcoin timestamp 
 | `packages/brand` | Logo, drop marks and colors |
 | `apps/app` | The app: a static page for IPFS, any web server, or one HTML file on disk |
 | `apps/site` | The website and docs |
+| `scripts/release` | Builds and signs a release. It publishes nothing |
 | `tools/check-drop.py` | Checks a drop without any of the above |
 
-Read [docs/SPEC.md](docs/SPEC.md) for the format and [docs/sybil-resistance.md](docs/sybil-resistance.md) for how predictions resist people who make hundreds and show the one that came true.
+Read [docs/SPEC.md](docs/SPEC.md) for the format and [docs/sybil-resistance.md](docs/sybil-resistance.md) for how predictions resist people who make hundreds and show the one that came true. [docs/releasing.md](docs/releasing.md) covers releases and updates.
 
 ## License
 

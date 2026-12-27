@@ -27,14 +27,15 @@ export function compareVersions(a: string, b: string): number {
 }
 
 export type Source = { name: string; load: () => Promise<unknown> };
-export type SourceResult = { name: string; manifest?: Manifest; error?: string };
+export type SourceResult = { name: string; manifest?: Manifest; signed?: SignedManifest; error?: string };
 
 /** Ask every source, trust none of them, keep the newest notice that is really signed. */
 export async function findRelease(sources: Source[], publisherKey: string): Promise<{ latest?: Manifest; sources: SourceResult[] }> {
   const results = await Promise.all(
     sources.map(async ({ name, load }): Promise<SourceResult> => {
       try {
-        return { name, manifest: readManifest(await load(), publisherKey) };
+        const signed = (await load()) as SignedManifest;
+        return { name, manifest: readManifest(signed, publisherKey), signed };
       } catch (e) {
         return { name, error: (e as Error).message };
       }

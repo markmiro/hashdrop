@@ -3,18 +3,26 @@ import { IconBell, IconDownload, IconFolder, IconLock } from "@tabler/icons-reac
 import { type ReactNode, useEffect, useState } from "react";
 import { add, draft, emptyDraft, folder, note } from "../lib/draft.ts";
 import { drops, storageError, stamping } from "../lib/drops.ts";
+import type { Receiving } from "../lib/handoff.ts";
+import { VERSION } from "../lib/updates.ts";
 import { Check } from "../pages/Check.tsx";
 import { DropPage } from "../pages/Drop.tsx";
 import { Drops } from "../pages/Drops.tsx";
 import { New } from "../pages/New.tsx";
 import { Paper } from "../pages/Paper.tsx";
 import { PredictionRow, SingleBody, Tally } from "../pages/Predict.tsx";
+import { MoveBody } from "../pages/Move.tsx";
 import { Settings } from "../pages/Settings.tsx";
+import { Checking, NewVersion, Progress, Silent, ThisCopy, Updates } from "../pages/Updates.tsx";
 import { Reader } from "../pages/View.tsx";
 import { DocTree, Preview } from "../ui/docs.tsx";
 import { Button, Choices, CopyButton, Dialog, Field, Fingerprint, IconButton, inputClass, LinkButton, Mark, Notice, Segments, Spinner, Tip, toast } from "../ui/kit.tsx";
+import { SharedPlace } from "../ui/update.tsx";
 import { say, Verdict } from "../ui/verdict.tsx";
 import { ARABIC, deep, dir, file, LONG, make, many, nested, ODD, other, packageOf, PREDICTIONS, proven, UNBROKEN, WORDS } from "./data.ts";
+
+const CID = `bafybei${"a2".repeat(26)}`;
+const news = { m: { version: "1.1.0", date: "2026-12-27", cid: CID, notes: ["Search looks inside documents.", "Fixed: a drop with an empty folder couldn't be printed."], files: [{ name: "hashdrop-1.1.0.html", size: 1_300_000, sha256: "" }] }, place: { kind: "ipfs", cid: CID, gateway: "example.com" } as const, move: null, skipped: false, count: 12 };
 
 type Case = () => ReactNode | Promise<ReactNode>;
 /** Every part of the interface, in every state it can be in. */
@@ -99,6 +107,24 @@ export const CASES: Record<string, { title: string; states: Record<string, Case>
     "Waiting, forty documents": async () => <Paper root={(await make(LONG, many(40), {})).root} />,
   } },
   settings: { title: "Settings", states: { Page: () => <Settings /> } },
+  updates: { title: "Updates", states: {
+    "Up to date, development key": () => <Updates />,
+    "All sources silent": () => <div className="grid gap-9"><Silent since={Date.now() - 40 * 86400_000} /><Checking auto checkedAt={Date.now()} answers={{ Base: { error: "Didn't answer" }, IPFS: { error: "Didn't answer" }, GitHub: { error: "Didn't answer" } }} /></div>,
+    "Shared gateway, no drops": () => { drops.set(new Map()); return <SharedPlace place={{ kind: "shared", cid: CID, gateway: "ipfs.example.com" }} />; },
+    "Shared gateway, with drops": async () => { await library(); return <SharedPlace place={{ kind: "shared", cid: CID, gateway: "ipfs.example.com" }} />; },
+    "New version": () => <NewVersion {...news} />,
+    "New version, skipped": () => <NewVersion {...news} skipped />,
+    "New version, from a file": () => <NewVersion {...news} place={{ kind: "file" }} />,
+    "New version, long notes": () => <NewVersion {...news} m={{ ...news.m, version: "10.20.300", notes: [LONG, UNBROKEN.repeat(3), ARABIC, ...Array.from({ length: 20 }, () => "Fixed: something small.")] }} />,
+    "Moving, from the old tab": () => <div className="grid gap-4">{(["opening", "asking", "sending", "done", "refused", "blocked", "cut"] as const).map((s) => <Progress key={s} move={{ address: `https://${CID}.ipfs.example.com/`, total: 1200, at: 31, s }} />)}</div>,
+    "This copy, every place": () => <div className="grid gap-8">{([{ kind: "file" }, { kind: "ipfs", cid: CID, gateway: "localhost:8080" }, { kind: "ipfs", cid: `b${"x".repeat(58)}`, gateway: "example.com" }, { kind: "ipns", gateway: "example.com" }, { kind: "shared", gateway: "example.com" }, { kind: "web", host: `${"long-".repeat(12)}name.example.com` }] as const).map((place, i) => <ThisCopy key={i} place={place} notice={{ ...news.m, version: VERSION }} />)}</div>,
+    "Every answer": () => <Checking auto={false} checkedAt={Date.now() - 9e8} answers={{ Base: { version: "1.1.0" }, IPFS: { error: "Didn't answer" }, GitHub: { error: "The signature is wrong" } }} />,
+    ...Object.fromEntries(Object.entries({
+      waiting: { s: "waiting" }, asking: { s: "asking", from: `https://${CID}.ipfs.example.com`, drops: 1200, bytes: 4e9, colors: true }, "asking, one": { s: "asking", from: "https://example.com", drops: 1, bytes: 12, colors: false },
+      copying: { s: "copying", at: 411, total: 1200, quiet: false }, "copying, stalled": { s: "copying", at: 411, total: 1200, quiet: true }, done: { s: "done", copied: 1200, had: 0, bad: 0, left: false }, "done, with everything to say": { s: "done", copied: 1190, had: 8, bad: 2, left: true },
+      "nothing new": { s: "done", copied: 0, had: 12, bad: 0, left: false }, "old tab closed": { s: "cut", copied: 411, total: 1200, why: "closed" }, "no space": { s: "cut", copied: 411, total: 1200, why: "full" }, "private window": { s: "cut", copied: 0, total: 1200, why: "unsaved" }, refused: { s: "refused" }, lost: { s: "lost" },
+    } satisfies Record<string, Receiving>).map(([k, now]) => [`Arriving: ${k}`, () => <MoveBody now={now} accept={() => {}} refuse={() => {}} />])),
+  } },
 };
 
 export function Bare({ name, state }: { name: string; state: string }) {

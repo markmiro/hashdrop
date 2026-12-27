@@ -10,6 +10,8 @@
     "dev:site": "pnpm --filter @hashdrop/site dev",
     "chain": "pnpm --filter @hashdrop/contracts chain",
     "build": "pnpm -r build",
+    "release": "node scripts/release/release.ts",
+    "release:key": "node scripts/release/key.ts",
     "test": "pnpm -r --parallel test",
     "typecheck": "pnpm -r --parallel typecheck"
   }

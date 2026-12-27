@@ -15,4 +15,4 @@ packages/contracts/artifacts
 packages/contracts/cache
 packages/contracts/ignition/deployments/chain-31337
 .vite
-release
+/release
