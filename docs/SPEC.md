@@ -82,7 +82,7 @@ A share link is `<app>#/d/<base64url(deflate(package))>`. The part after `#` is 
 
 **Bitcoin, through OpenTimestamps (default).** The root goes to several public calendar servers, which combine many hashes into one Bitcoin transaction. Free, no wallet, no account. Confirmed in a few hours. The proof is checked against the block header from two independent block explorers.
 
-**Ethereum (Base).** `HashDrop.sol`. Confirmed in seconds, costs a few cents, needs a wallet. Used by predictions and certificates.
+**Ethereum (Base).** `HashDrop.sol`. Confirmed in seconds, costs less than a cent at December 2026 prices, needs a wallet. Used by predictions and certificates.
 
 ## Time locks
 
@@ -137,9 +137,12 @@ contract Releases {   // anyone can announce; readers only look at the publisher
 - `sealed_` is the time-locked `{ salt, text }`, at most 2,048 bytes, stored in the event. It is on chain so the author can't make a wrong prediction disappear by taking a file offline. `block_` lets a client fetch that one event from any RPC without scanning.
 - `opensAt` must be 1 hour to 5 years away.
 - Opened within `GRACE`: the deposit goes back to the **author**, whoever sent the transaction. Later: it still opens, but the deposit stays in the contract for good. Nobody can withdraw it.
+- `stats.opened` includes late ones. `stats.bonded` counts deposits until a prediction is opened, so it includes those already lost by being more than `GRACE` late.
+- The contract can't check what is inside `sealed_`. A client should read the locked round from it, warn if that is later than `opensAt`, and count due, unopened predictions as part of the record.
+- Payments are sent with at most 50,000 gas. If one fails, the amount is added to `owed`.
 - No owner, no fee, no upgrade, no pause.
-- A certificate (the NFT) can be sold. Authorship can't: `author` never changes and the prediction record follows the author, so nobody can buy a track record.
-- `tokenURI` is fully on chain: JSON with an SVG drop mark.
+- A certificate (the NFT) can be sold. Authorship can't: `author` never changes and the prediction record follows the author, so nobody can buy a track record. Any transfer removes the listing.
+- `tokenURI` is fully on chain: JSON with an SVG drop mark, ink on a paper square so it shows on light and dark pages.
 
 ## Keeping predictions honest
 
