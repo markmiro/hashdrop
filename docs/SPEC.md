@@ -15,7 +15,7 @@ This page is the contract between the parts of the repo. If code and this page d
 | `apps/app` | The app. A static page: runs from IPFS, from any web server, or from one HTML file on disk |
 | `apps/site` | The website: what it does, downloads, docs, terms |
 
-There is no HashDrop server. The app talks directly to public networks, and each one can be swapped in Settings.
+There is no HashDrop server. The app talks directly to public networks. For timestamps, block headers and time locks it asks several independent servers, and one honest answer is enough. The Ethereum server and IPFS storage can be changed in Settings.
 
 ## Who can read a drop
 
