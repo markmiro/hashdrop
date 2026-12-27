@@ -12,6 +12,7 @@ This page is the contract between the parts of the repo. If code and this page d
 | `tools/check-drop.py` | A second, separate implementation of checking, in plain Python |
 | `packages/contracts` | `HashDrop.sol` (predictions, certificates) and `Releases.sol` (update notices) |
 | `packages/brand` | Logo, the drop mark, the Huet theme, shared by app and site |
+| `scripts/release`, `releases` | Builds and signs a release; the public key and the latest signed notice |
 | `apps/app` | The app. A static page: runs from IPFS, from any web server, or from one HTML file on disk |
 | `apps/site` | The website: what it does, downloads, docs, terms |
 
@@ -165,7 +166,7 @@ type Manifest = { version: string; date: string; cid: string; notes: string[]; f
 type SignedManifest = { manifest: string /* exact JSON text that was signed */; signature: Hex };
 ```
 
-The app looks for the newest valid manifest in several places (`Releases.sol`, IPNS, GitHub). Because the manifest is signed, none of them has to be trusted; the worst they can do is stay silent. If one is newer, the app says so and lists what changed. It never downloads or runs new code by itself. Choosing "Open" loads the new CID in a new tab and offers to copy your drops over, because a different CID is a different origin with its own empty storage.
+The app looks for the newest valid manifest in several places (`Releases.sol`, IPNS, GitHub). Because the manifest is signed, none of them has to be trusted; the worst they can do is stay silent. If one is newer, the app says so and lists what changed. It never downloads or runs new code by itself. Choosing "Open" loads the new CID in a new tab and offers to copy your drops over, because a different CID is a different origin with its own empty storage. Every source holds the same text, `{ manifest, signature }` as JSON; the IPNS name points at that file, not at the app. `previous` is the CID of the release before. [releasing.md](releasing.md) covers making a release and how drops move.
 
 ## The drop mark
 
