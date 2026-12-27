@@ -3,43 +3,48 @@ order: 6
 title: Check a drop
 description: With the app, or with standard tools and no HashDrop at all.
 ---
-import script from "../../../public/check.py?raw";
+import script from "../../../../../tools/check-drop.py?raw";
 import Code from "../../components/Code.astro";
 
 ## In the app
 
-Open **Check** and add the drop file, or paste its link. You don’t need an account or a wallet. The app answers two questions:
+Open **Check** and add the drop file, or paste its link and press <Ui>Open</Ui>. You don’t need an account or a wallet. The app answers two questions:
 
 - **Do the documents fit the fingerprint?** This is worked out on your device.
 - **When was the fingerprint recorded?** The app compares the proof with Bitcoin, as reported by two block explorers that are run separately.
 
-If a date is still waiting, try again in a few hours. The time the author’s own computer gave is never shown as proof, because anyone can change their clock.
+If it says “Waiting for Bitcoin”, try again in a few hours. The time on the author’s own computer is never shown as proof, because anyone can change their clock.
+
+You can also add any document to see whether it’s in one of your own drops.
 
 ## Without HashDrop
 
-You need the drop file and [Python](https://www.python.org/downloads/). The commands are for Mac and Linux.
+You need the drop file and [Python](https://www.python.org/downloads/) 3. The commands are for Mac and Linux.
 
-### 1. Unzip it
+### 1. Check the documents
 
-A drop file is an ordinary zip. Inside are `receipt.json`, the documents under `files`, and `root.ots`, which is the proof of the date.
-
-### 2. Check the documents
-
-Save this script as <a href="../../check.py" download>check.py</a>. It’s short enough to read first, and uses nothing but Python itself.
-
-<Code><code>{script.trim()}</code></Code>
-
-Run it on the unzipped folder:
+Save <a href="../../check-drop.py" download>check-drop.py</a> and run it on the drop file:
 
 ```sh
-python3 check.py my-drop
+python3 check-drop.py my-drop.hashdrop.zip
 ```
 
-It works out the fingerprint again from the documents and compares it with the one in the receipt. You can check any single document by hand too. Its hash in `receipt.json` is a plain SHA-256:
+It works out the fingerprint again from the documents, and says whether they match. It uses nothing but Python itself, and it’s short enough to read first:
+
+<details class="mt-4">
+  <summary class="mb-3 cursor-pointer font-semibold text-huet-100">Read the script</summary>
+  <Code><code>{script.trim()}</code></Code>
+</details>
+
+### 2. Take out the proof
+
+A drop file is an ordinary zip. Inside are `receipt.json`, the documents under `files`, and `root.ots`, which is the proof of the date:
 
 ```sh
-shasum -a 256 my-drop/files/hinge.txt
+unzip my-drop.hashdrop.zip root.ots
 ```
+
+If there is no `root.ots`, the drop was made without a Bitcoin date, or before one was requested.
 
 ### 3. Check the date
 
@@ -47,7 +52,7 @@ Install the standard [OpenTimestamps](https://opentimestamps.org/) client, then 
 
 ```sh
 pip3 install opentimestamps-client
-ots --no-bitcoin verify -d FINGERPRINT my-drop/root.ots
+ots --no-bitcoin verify -d FINGERPRINT root.ots
 ```
 
 It answers with a Bitcoin block number and a “merkleroot”. Look up that block in any block explorer. If its merkle root is the same, the fingerprint existed by the time shown on that block.

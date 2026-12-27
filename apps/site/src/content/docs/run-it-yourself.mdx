@@ -3,8 +3,6 @@ order: 9
 title: Run it yourself
 description: From source, from your own IPFS node, or with a test network.
 ---
-import { REPO } from "../../lib/links.ts";
-
 You need [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/) 24 or later and [pnpm](https://pnpm.io/installation).
 
 ```sh
@@ -40,9 +38,9 @@ Your node keeps and shares the app for as long as it runs. A released version wo
 
 Use the form with the address in front. At `localhost:8080/ipfs/ADDRESS/`, every app and page on your node shares one storage, so another one could read your drops.
 
-## Keep public drops on your node
+## Keep drops on your node
 
-HashDrop can put drops on IPFS through your own node. Enter `http://127.0.0.1:5001` in **Settings**. The node only listens to pages you allow, so allow the address where you open HashDrop, then restart it:
+HashDrop can put a drop on IPFS through your own node, which gives you a link for drops too big to fit in one. In **Settings**, under IPFS, choose <Ui>My own node</Ui> and save. The node only listens to pages you allow, so allow the address where you open HashDrop, then restart the node:
 
 ```sh
 ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["http://ADDRESS.ipfs.localhost:8080"]'
