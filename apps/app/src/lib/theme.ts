@@ -37,7 +37,7 @@ function remember(t: Theme) {
 
 export function startTheme() {
   remember(theme.get());
-  mounted = mountTheme(document.body, theme.get(), { background: background() });
+  mounted = mountTheme(document.getElementById("root")!, theme.get(), { background: background() });
   systemDark.addEventListener("change", () => mode.get() === "system" && setMode("system"));
 }
 

@@ -4,6 +4,7 @@ import { IconSettings } from "@tabler/icons-react";
 import type { Package } from "@hashdrop/core";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { loadPackage, storageError, useDrop, useDrops } from "./lib/drops.ts";
+import { network } from "./lib/network.ts";
 import { href, useRoute } from "./lib/router.ts";
 import { useStore } from "./lib/store.ts";
 import { Check } from "./pages/Check.tsx";
@@ -18,9 +19,17 @@ const Settings = lazy(() => import("./pages/Settings.tsx").then((m) => ({ defaul
 const Updates = lazy(() => import("./pages/Updates.tsx").then((m) => ({ default: m.Updates })));
 const Move = lazy(() => import("./pages/Move.tsx").then((m) => ({ default: m.Move })));
 const Paper = lazy(() => import("./pages/Paper.tsx").then((m) => ({ default: m.Paper })));
+const predict = () => import("./pages/Predict.tsx");
+const Predict = lazy(() => predict().then((m) => ({ default: m.Predict })));
+const RecordPage = lazy(() => predict().then((m) => ({ default: m.RecordPage })));
+const PredictionPage = lazy(() => predict().then((m) => ({ default: m.PredictionPage })));
 const Tests = __TEST_PAGES__ ? lazy(() => import("./test/index.tsx").then((m) => ({ default: m.Tests }))) : null;
+const Bare = __TEST_PAGES__ ? lazy(() => import("./test/cases.tsx").then((m) => ({ default: m.Bare }))) : null;
 
-const NAV = [["", "New drop"], ["drops", "Your drops"], ["check", "Check"]] as const;
+/** Fetch the other pages once this one is idle, so opening them doesn't wait. */
+export const warmUp = () => (window.requestIdleCallback ?? setTimeout)(() => { if (network) void predict(); void import("./pages/Settings.tsx"); });
+
+const NAV: [to: string, label: string, short: string][] = [["", "New drop", "New"], ...(network ? [["predict", "Predict", "Predict"] as [string, string, string]] : []), ["drops", "Your drops", "Drops"], ["check", "Check", "Check"]];
 
 /** Someone else's drop that you kept. */
 function Kept({ root }: { root: string }) {
@@ -45,10 +54,14 @@ function page(route: string): ReactNode {
     case "d": return <View key={route} from="link" value={route.slice(2)} />;
     case "ipfs": return <View key={route} from="ipfs" value={second} />;
     case "view": return <View from="file" value="" />;
+    case "predict": return <Predict />;
+    case "record": return <RecordPage key={second} address={second} />;
+    case "p": return <PredictionPage key={route} chainId={second} id={third} />;
     case "settings": return <Settings />;
     case "updates": return <Updates />;
     case "move": return <Move code={second} from={third} />;
-    case "test": if (Tests) return <Tests name={second} />;
+    case "test": if (Tests) return <Tests name={second} state={decodeURIComponent(third)} />; break;
+    case "bare": if (Bare) return <Bare name={second} state={decodeURIComponent(third)} />;
   }
   return <div className="grid min-h-72 place-content-center justify-items-center gap-4"><h1 className="text-xl font-semibold">There's nothing here</h1><LinkButton href={href("")}>Make a drop</LinkButton></div>;
 }
@@ -57,9 +70,9 @@ export function App() {
   const route = useRoute();
   const top = route.split("/")[0]!;
   const problem = useStore(storageError);
-  const here = top === "new" ? "" : top === "drop" || top === "kept" || top === "paper" ? "drops" : top === "d" || top === "ipfs" || top === "view" ? "check" : top === "updates" || top === "move" ? "settings" : top;
+  const here = top === "new" ? "" : top === "drop" || top === "kept" || top === "paper" ? "drops" : top === "d" || top === "ipfs" || top === "view" ? "check" : top === "p" || top === "record" ? "predict" : top === "updates" || top === "move" ? "settings" : top;
   useEffect(() => { scrollTo(0, 0); }, [route]);
-  if (top === "test") return <Tooltip.Provider delay={400}><Suspense>{page(route)}</Suspense><Toasts /></Tooltip.Provider>;
+  if (top === "test" || top === "bare") return <Tooltip.Provider delay={400}><Suspense>{page(route)}</Suspense><Toasts /></Tooltip.Provider>;
 
   return (
     <Tooltip.Provider delay={400}>
@@ -72,8 +85,8 @@ export function App() {
           </a>
           <UpdateNotice />
           <nav aria-label="Main" className="ml-auto flex items-center gap-0.5">
-            {NAV.map(([to, label]) => (
-              <a key={to} href={href(to)} aria-current={here === to ? "page" : undefined} className={cx("press grid h-9 place-items-center rounded-md px-2.5 text-[15px] whitespace-nowrap sm:px-3", here === to ? "font-medium huet-bg-10" : "huet-text-70 hover:huet-text-100")}>{label}</a>
+            {NAV.map(([to, label, short]) => (
+              <a key={to} href={href(to)} aria-current={here === to ? "page" : undefined} className={cx("press grid h-9 place-items-center rounded-md px-2.5 text-[15px] whitespace-nowrap sm:px-3", here === to ? "font-medium huet-bg-10" : "huet-text-70 hover:huet-text-100")}><span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span></a>
             ))}
             <Tip label="Settings"><a href={href("settings")} aria-label="Settings" aria-current={here === "settings" ? "page" : undefined} className={cx("press relative grid size-9 place-items-center rounded-md", here === "settings" ? "huet-bg-10" : "huet-text-70 hover:huet-text-100")}><IconSettings size={19} stroke={1.7} /><UpdateDot /></a></Tip>
           </nav>

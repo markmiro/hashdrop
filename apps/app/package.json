@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "test": "vitest run --dir src",
+    "e2e": "playwright test",
     "e2e:updates": "playwright test -c e2e/updates.config.ts"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "axe-core": "^4.14.1",
     "kubo": "0.43.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",

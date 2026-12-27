@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { type BrowserContext, expect, type Page, test as base } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { bytesToHex, createDrop, type Receipt, sha256, type SignedManifest } from "@hashdrop/core";
+import { expect, test as base } from "./base.ts";
 import publisher from "../../../releases/publisher.json" with { type: "json" };
 
 type Version = { cid: string; signed: SignedManifest; html: string };

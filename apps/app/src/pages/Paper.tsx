@@ -28,14 +28,14 @@ export function Paper({ root }: { root: string }) {
         <Button kind="main" size="sm" icon={<IconPrinter size={16} />} onClick={() => print()}>Print or save as PDF</Button>
       </div>
       {/* Paper is white, whatever the theme. */}
-      <article className="rounded-xl border border-[#ccc] bg-white p-6 text-[14px] text-[#1b2329] [color-scheme:light] sm:p-10 print:rounded-none print:border-0 print:p-0">
+      <article className="rounded-xl border border-[#ccc] bg-[#fff] p-6 text-[14px] text-[#1b2329] [color-scheme:light] sm:p-10 print:rounded-none print:border-0 print:p-0">
         <header className="flex items-start gap-5">
           <Mark root={root} className="size-20" />
           <div className="min-w-0 grow">
             <h1 className="text-xl font-semibold [overflow-wrap:anywhere]">{d.title}</h1>
             <p className="mt-1">
-              {p.s === "confirmed" ? <>The fingerprint below was recorded in Bitcoin block {p.height.toLocaleString()}, mined {formatTime(p.time)}. The documents listed here existed by then.</>
-                : <strong>Not proven yet. This record has no confirmed date. Print it again once Bitcoin confirms it.</strong>}
+              {p.s === "confirmed" ? <>The fingerprint below was recorded in {d.confirmed?.chainId ? "Ethereum (Base)" : "Bitcoin"} block {p.height.toLocaleString()}, {formatTime(p.time)}. The documents listed here existed by then.</>
+                : <strong>Not proven yet. This record has no confirmed date. Print it again once it's confirmed.</strong>}
             </p>
           </div>
         </header>
@@ -49,7 +49,7 @@ export function Paper({ root }: { root: string }) {
             <tbody>
               {rows.map(({ node, path, depth }) => (
                 <tr key={path} className="border-t border-[#ddd] align-top break-inside-avoid">
-                  <td className="w-2/5 py-1.5 pr-4 [overflow-wrap:anywhere]" style={{ paddingLeft: (depth - 1) * 14 }}>{node.name}{node.t === "folder" && "/"}{node.t === "file" && <span className="text-[#667]"> {formatSize(node.size)}</span>}</td>
+                  <td className="w-2/5 py-1.5 pr-4 [overflow-wrap:anywhere]" style={{ paddingLeft: (depth - 1) * 14 }}>{node.name}{node.t === "folder" && "/"}{node.t === "file" && <> <span className="whitespace-nowrap text-[#556]">{formatSize(node.size)}</span></>}</td>
                   <td className="py-1.5 font-mono text-[11px] leading-4 break-all">{node.t === "file" ? node.hash : node.t === "drop" ? `Another drop: ${node.root}` : ""}</td>
                 </tr>
               ))}

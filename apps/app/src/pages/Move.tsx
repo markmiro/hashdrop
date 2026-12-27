@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatSize, plural } from "../lib/format.ts";
-import { receive } from "../lib/handoff.ts";
+import { receive, type Receiving } from "../lib/handoff.ts";
 import { href } from "../lib/router.ts";
 import { useStore } from "../lib/store.ts";
 import { VERSION } from "../lib/updates.ts";
@@ -11,6 +11,10 @@ export function Move({ code, from }: { code: string; from: string }) {
   const [link] = useState(() => receive(code, from));
   const now = useStore(link.state);
   useEffect(() => link.stop, [link]);
+  return <MoveBody now={now} accept={() => void link.accept()} refuse={link.refuse} />;
+}
+
+export function MoveBody({ now, accept, refuse }: { now: Receiving; accept: () => void; refuse: () => void }) {
   const seeDrops = <LinkButton kind="main" href={href("drops")}>See your drops</LinkButton>;
 
   if (now.s === "waiting") return <div className="mx-auto max-w-xl"><Notice icon={<Spinner />} title="Asking your old copy for its drops" /></div>;
@@ -32,8 +36,8 @@ export function Move({ code, from }: { code: string; from: string }) {
           <p className="text-sm huet-text-70">Say yes only if you just pressed Open in your own copy of HashDrop at that address. Your old copy keeps everything, and drops already here stay as they are.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button kind="main" onClick={() => void link.accept()}>Copy {plural(now.drops, "drop")}</Button>
-          <Button onClick={link.refuse}>Don't copy</Button>
+          <Button kind="main" onClick={accept}>Copy {plural(now.drops, "drop")}</Button>
+          <Button onClick={refuse}>Don't copy</Button>
         </div>
       </div>
     );
@@ -66,7 +70,7 @@ export function Move({ code, from }: { code: string; from: string }) {
       <div className="-mt-6 grid gap-3">
         {copied > 0 && had > 0 && <p>{plural(had, "drop")} {had === 1 ? "was" : "were"} already here.</p>}
         <p>This version has its own address, so bookmark this page. Your old copy still has everything too.</p>
-        {now.ipfs && <p>Your IPFS storage wasn't copied, because it can hold a password. Set it up again in <a className="underline underline-offset-2" href={href("settings")}>Settings</a>.</p>}
+        {now.left && <p>Your IPFS storage and your own servers weren't copied, because they can hold passwords. Set them up again in <a className="underline underline-offset-2" href={href("settings")}>Settings</a>.</p>}
         {bad > 0 && <Notice tone="bad" title={`${plural(bad, "drop")} didn't match and ${bad === 1 ? "was" : "were"} left out`}>The documents didn't fit their fingerprints. Look in your old copy.</Notice>}
       </div>
       <div>{seeDrops}</div>

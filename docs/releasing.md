@@ -69,7 +69,7 @@ A new version has a new address, and a browser keeps storage apart by address, s
 4. On yes, it asks for one drop at a time. Documents are passed as handles, not read into memory. Moving 400 MB used under 100 MB in either tab, in Chromium.
 5. Each drop is checked against its fingerprint and saved before the next. Nothing is deleted from the old copy, and drops already in the new one stay.
 
-Colors, light or dark, and "only when I ask" come along where nothing was chosen yet. The IPFS storage setting doesn't: it can hold a password, and a hostile sender could use it to point uploads at itself. Whether Bitcoin has confirmed a drop isn't copied either. The new copy checks that itself.
+Colors, light or dark, and "only when I ask" come along where nothing was chosen yet. The IPFS storage and Ethereum server settings don't: they can hold passwords, and a hostile sender could use them to point the app at itself. Whether Bitcoin has confirmed a drop isn't copied either. The new copy checks that itself.
 
 Later versions must keep understanding `move/1`, or old copies can't move to them.
 

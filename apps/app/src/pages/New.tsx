@@ -1,27 +1,20 @@
 import { createDrop, MAX_CARRIED } from "@hashdrop/core";
 import { Menu } from "@base-ui/react/menu";
 import { IconCalendarTime, IconDots, IconFilePlus, IconFolder, IconFolderPlus, IconLink, IconLock, IconNotes, IconWorld } from "@tabler/icons-react";
-import { type ComponentProps, type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { add, autoTitle, countFiles, type Draft, draft, dropItem, emptyDraft, folder, fromPicked, hasContent, hashItems, type Item, note, totalSize, updateItem } from "../lib/draft.ts";
+import { type DragEvent, memo, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { add, autoTitle, countFiles, type Draft, draft, dropItem, emptyDraft, folder, fromPicked, hasContent, hashItems, isBlank, type Item, note, totalSize, updateItem } from "../lib/draft.ts";
 import { advance, drops, LEVELS, saveDrop, useDrops } from "../lib/drops.ts";
 import { fromFolderInput, fromTransfer } from "../lib/files.ts";
 import { formatShort, formatSize, plural } from "../lib/format.ts";
 import { go } from "../lib/router.ts";
 import { useStore } from "../lib/store.ts";
-import { DocIcon } from "../ui/docs.tsx";
-import { Button, Choices, cx, Dialog, Field, IconButton, inputClass, Mark, Notice, toast } from "../ui/kit.tsx";
+import { DocIcon, indent } from "../ui/docs.tsx";
+import { inAMonth, OpensAt } from "../ui/opens.tsx";
+import { MenuItem } from "../ui/menu.tsx";
+import { Bad, Button, Choices, cx, Dialog, layer, Mark, Notice, toast } from "../ui/kit.tsx";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
-/** `datetime-local` wants local time without a zone. */
-const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-const inFuture = (f: (d: Date) => void) => { const d = new Date(); d.setHours(9, 0, 0, 0); f(d); return localInput(d); };
-const PRESETS: [string, () => string][] = [
-  ["1 week", () => inFuture((d) => d.setDate(d.getDate() + 7))],
-  ["1 month", () => inFuture((d) => d.setMonth(d.getMonth() + 1))],
-  ["1 year", () => inFuture((d) => d.setFullYear(d.getFullYear() + 1))],
-  ["5 years", () => inFuture((d) => d.setFullYear(d.getFullYear() + 5))],
-];
 
 type Errors = { items?: string; opensAt?: string };
 function problems(d: Draft): Errors {
@@ -41,6 +34,7 @@ export function New({ after }: { after?: string | undefined }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [over, setOver] = useState(false);
   const [embedding, setEmbedding] = useState<{ into?: number } | null>(null);
+  const embedInto = useCallback((into: number) => setEmbedding({ into }), []);
   const formRef = useRef<HTMLFormElement>(null);
   const set = (p: Partial<Draft>) => draft.set((x) => ({ ...x, ...p }));
   const tried = Object.keys(errors).length > 0;
@@ -88,7 +82,10 @@ export function New({ after }: { after?: string | undefined }) {
     }
     setProgress(0);
     try {
-      const { entries, files } = await hashItems(d.items, setProgress);
+      // A folder by itself is the drop, rather than a drop with one folder in it.
+      const real = d.items.filter((i) => !isBlank(i));
+      const only = real.length === 1 && real[0]!.t === "folder" ? real[0]! : undefined;
+      const { entries, files } = await hashItems(only?.t === "folder" ? only.children : real, setProgress);
       // Only a timed drop needs the bytes here: they go inside the lock.
       const bytes = new Map<string, Uint8Array>();
       if (d.level === "timed") for (const [h, b] of files) bytes.set(h, new Uint8Array(await b.arrayBuffer()));
@@ -119,13 +116,16 @@ export function New({ after }: { after?: string | undefined }) {
         <p className="mb-2 max-w-prose huet-text-70">HashDrop takes a fingerprint of your documents and records it in the Bitcoin blockchain. Later you can show them, and anyone can check they haven't changed since.</p>
 
         <div className={cx("overflow-hidden rounded-xl border transition-colors duration-150", over ? "huet-border-blue-100" : shown.items ? "huet-border-red-100" : "huet-border-30")}>
-          <input
-            aria-label="Title"
-            value={d.title}
-            onChange={(e) => set({ title: e.target.value })}
-            placeholder={autoTitle(d.items) || "Title"}
-            className="w-full bg-transparent px-4 pt-3.5 pb-1 text-lg font-medium outline-none placeholder:huet-text-50"
-          />
+          <div className="flex items-baseline gap-3 px-4 pt-3.5 pb-1">
+            <input
+              aria-label="Title"
+              value={d.title}
+              onChange={(e) => set({ title: e.target.value })}
+              placeholder={autoTitle(d.items) || "Title"}
+              className="min-w-0 grow truncate bg-transparent text-lg font-medium outline-none placeholder:huet-text-50"
+            />
+            {n > 0 && !single && <span className="shrink-0 text-sm huet-text-60 tabular-nums">{plural(n, "document")}, {formatSize(totalSize(d.items))}</span>}
+          </div>
           {single ? (
             <textarea
               data-first
@@ -138,16 +138,15 @@ export function New({ after }: { after?: string | undefined }) {
             />
           ) : (
             <ul className="px-2 py-1.5">
-              {d.items.map((i, k) => <ItemRow key={i.id} item={i} depth={0} first={k === 0} onEmbed={(into) => setEmbedding({ into })} />)}
+              {d.items.map((i, k) => <ItemRow key={i.id} item={i} depth={0} first={k === 0} onEmbed={embedInto} />)}
               {!d.items.length && <li className="grid min-h-32 place-items-center text-sm huet-text-60" tabIndex={-1} data-first>Nothing here yet</li>}
             </ul>
           )}
           <div className="flex flex-wrap items-center gap-1 border-t huet-border-20 p-1.5">
             <AddButtons onEmbed={() => setEmbedding({})} withNote={!single} />
-            {n > 0 && <span className="ml-auto px-2 text-sm huet-text-60 tabular-nums">{plural(n, "document")}, {formatSize(totalSize(d.items))}</span>}
           </div>
         </div>
-        {shown.items && <p role="alert" className="text-sm huet-text-red-100">{shown.items}</p>}
+        {shown.items && <p role="alert" className="text-sm"><Bad>{shown.items}</Bad></p>}
       </div>
 
       <div className="grid gap-6 lg:sticky lg:top-6">
@@ -155,7 +154,7 @@ export function New({ after }: { after?: string | undefined }) {
           <Choices
             label="Who can read it?"
             value={d.level}
-            onChange={(level) => set({ level, ...(level === "timed" && !d.opensAt && { opensAt: PRESETS[1]![1]() }) })}
+            onChange={(level) => set({ level, ...(level === "timed" && !d.opensAt && { opensAt: inAMonth() }) })}
             options={[
               { value: "private", title: LEVELS.private.name, text: LEVELS.private.what, icon: <IconLock size={20} stroke={1.6} /> },
               { value: "timed", title: LEVELS.timed.name, text: LEVELS.timed.what, icon: <IconCalendarTime size={20} stroke={1.6} /> },
@@ -163,22 +162,15 @@ export function New({ after }: { after?: string | undefined }) {
             ]}
           />
           {d.level === "timed" && (
-            <div className="enter grid gap-2">
-              <Field label="Opens" error={shown.opensAt} hint="Nobody can open it before, and you can't stop it after.">
-                {(p) => <input {...p} type="datetime-local" className={inputClass} value={d.opensAt} min={localInput(new Date())} onChange={(e) => set({ opensAt: e.target.value })} />}
-              </Field>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESETS.map(([label, make]) => <Button key={label} size="sm" onClick={() => set({ opensAt: make() })}>{label}</Button>)}
-              </div>
-            </div>
+            <div className="enter"><OpensAt value={d.opensAt} error={shown.opensAt} hint="Nobody can open it before, and you can't stop it after." onChange={(opensAt) => set({ opensAt })} /></div>
           )}
         </div>
         <div className="grid gap-2.5">
           <Button type="submit" kind="main" size="lg" busy={progress !== null} className="w-full">
-            {progress !== null && progress > 0 && progress < 1 ? `Reading your documents, ${Math.round(progress * 100)}%` : "Make the drop"}
+            {progress !== null && progress > 0 && progress < 1 ? `Reading your documents, ${Math.round(progress * 100)}%` : <>Make the drop<kbd className="ml-2.5 hidden font-sans text-sm opacity-60 [@media(pointer:fine)]:inline">{isMac ? "⌘↵" : "Ctrl ↵"}</kbd></>}
           </Button>
           <p className="text-center text-sm huet-text-60">
-            Free. Your documents stay on this device until you share them.<span className="hidden [@media(pointer:fine)]:inline"> {isMac ? "⌘↵" : "Ctrl+Enter"}</span>
+            Free. Your documents stay on this device until you share them.
           </p>
         </div>
       </div>
@@ -218,7 +210,8 @@ function AddButtons({ onEmbed, withNote }: { onEmbed: () => void; withNote: bool
   );
 }
 
-function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; first?: boolean; onEmbed: (into: number) => void }) {
+/** Only the rows that changed draw again, so typing stays quick in a drop with hundreds of documents. */
+const ItemRow = memo(function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; first?: boolean; onEmbed: (into: number) => void }) {
   const [renaming, setRenaming] = useState(false);
   const [open, setOpen] = useState(true);
   const [over, setOver] = useState(false);
@@ -247,7 +240,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
 
   return (
     <li>
-      <div className={cx("group flex min-h-10 items-center gap-2 rounded-md pr-1 text-[15px] hover:huet-bg-5", over && "outline-2 outline-huet-blue")} style={{ paddingInlineStart: 8 + depth * 20 }} {...(dropInto || {})}>
+      <div className={cx("group flex min-h-10 items-center gap-2 rounded-md pr-1 text-[15px] hover:huet-bg-5", over && "outline-2 outline-huet-blue")} style={{ paddingInlineStart: indent(depth) }} {...(dropInto || {})}>
         {item.t === "folder" ? <IconFolder size={18} stroke={1.6} className="pointer-events-none shrink-0 huet-text-60" />
           : item.t === "drop" ? <Mark root={item.root} className="size-[18px]" />
           : <DocIcon type={item.t === "note" ? "text/plain" : item.file.type} name={item.name} />}
@@ -264,7 +257,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
           {(pick) => (
             <Menu.Root>
               <Menu.Trigger render={<button type="button" aria-label={`More for ${item.name}`} className="press grid size-9 shrink-0 place-items-center rounded-md huet-text-60 hover:huet-bg-10 hover:huet-text-100 data-popup-open:huet-bg-10" />}><IconDots size={17} /></Menu.Trigger>
-              <Menu.Portal>
+              <Menu.Portal container={layer}>
                 <Menu.Positioner align="end" sideOffset={4} className="z-40">
                   <Menu.Popup className="pop min-w-44 rounded-lg border huet-bg-0 huet-border-20 p-1 shadow-lg outline-none">
                     <MenuItem onClick={() => setRenaming(true)}>Rename</MenuItem>
@@ -274,7 +267,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
                       <MenuItem onClick={() => { add([folder()], item.id); setOpen(true); }}>New folder here</MenuItem>
                       <MenuItem onClick={() => onEmbed(item.id)}>Add a drop here</MenuItem>
                     </>}
-                    <MenuItem className="huet-text-red-100" onClick={remove}>Remove</MenuItem>
+                    <MenuItem onClick={remove}>Remove</MenuItem>
                   </Menu.Popup>
                 </Menu.Positioner>
               </Menu.Portal>
@@ -284,21 +277,17 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
       </div>
       {item.t === "note" && open && (
         <textarea aria-label={`Text of ${item.name}`} value={item.text} placeholder="Write something" onChange={(e) => updateItem(item.id, (i) => ({ ...i, text: e.target.value }) as Item)}
-          className="mb-2 block min-h-20 w-full resize-none bg-transparent py-1 pr-3 text-base leading-6 outline-none [field-sizing:content] placeholder:huet-text-50" style={{ paddingInlineStart: 34 + depth * 20 }} />
+          className="mb-1 block min-h-8 w-full resize-none bg-transparent py-1 pr-3 text-base leading-6 outline-none [field-sizing:content] placeholder:huet-text-50" style={{ paddingInlineStart: indent(depth, 34) }} />
       )}
       {item.t === "folder" && open && (
         <ul>
           {item.children.map((c) => <ItemRow key={c.id} item={c} depth={depth + 1} onEmbed={onEmbed} />)}
-          {!item.children.length && <li className="flex min-h-9 items-center text-sm huet-text-60" style={{ paddingInlineStart: 34 + depth * 20 }}>Empty folder</li>}
+          {!item.children.length && <li className="flex min-h-9 items-center text-sm huet-text-60" style={{ paddingInlineStart: indent(depth, 34) }}>Empty folder</li>}
         </ul>
       )}
     </li>
   );
-}
-export const MenuItem = ({ className, ...p }: ComponentProps<typeof Menu.Item>) => (
-  <Menu.Item className={cx("flex h-9 cursor-default items-center gap-2 rounded-md px-2.5 text-sm outline-none select-none data-highlighted:huet-bg-10", className as string)} {...p} />
-);
-
+});
 function EmbedDialog({ open, onClose, into }: { open: boolean; onClose: () => void; into?: number | undefined }) {
   const list = [...(useDrops()?.values() ?? [])];
   return (

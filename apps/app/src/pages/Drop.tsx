@@ -1,24 +1,27 @@
 import { checkContents, type Share, walk } from "@hashdrop/core";
 import { Menu } from "@base-ui/react/menu";
-import { IconCalendarPlus, IconCheck, IconCloudUpload, IconDeviceFloppy, IconDots, IconDownload, IconLink, IconPrinter, IconRefresh, IconShare2, IconVersions } from "@tabler/icons-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { IconCalendarPlus, IconCheck, IconCloudUpload, IconDeviceFloppy, IconDots, IconDownload, IconLink, IconPrinter, IconRefresh, IconShare2, IconTrash, IconVersions } from "@tabler/icons-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { advance, fileBlob, LEVELS, proofState, removeDrop, type Saved, useDrop, useDrops, useStamping } from "../lib/drops.ts";
 import { saveFile } from "../lib/files.ts";
 import { formatRelative, formatSize, formatTime } from "../lib/format.ts";
+import { network } from "../lib/network.ts";
 import { go, href } from "../lib/router.ts";
 import { storageSetting } from "../lib/settings.ts";
 import { backUp, prepare, type Prepared, putOnIpfs, saveShared } from "../lib/share.ts";
 import { useStore } from "../lib/store.ts";
 import { DocTree, Preview } from "../ui/docs.tsx";
-import { Button, Fingerprint, Mark, Notice, Segments, Spinner, toast, useCopied } from "../ui/kit.tsx";
+import { Button, Fingerprint, layer, Mark, Notice, Segments, Spinner, toast, useCopied } from "../ui/kit.tsx";
 import { say, Verdict, type When } from "../ui/verdict.tsx";
-import { MenuItem } from "./New.tsx";
+import { MenuItem } from "../ui/menu.tsx";
+
+const DropCertificate = lazy(() => import("./Predict.tsx").then((m) => ({ default: m.DropCertificate })));
 
 export function DropPage({ root }: { root: string }) {
   const all = useDrops();
   const d = useDrop(root);
   if (!all) return null;
-  if (!d) return <Notice title="This drop isn't on this device" action={<a className="text-sm font-medium underline underline-offset-2" href={href("check")}>Open a drop file</a>}>If you saved a backup, you can open it on the Check page.</Notice>;
+  if (!d) return <Notice title="This drop isn't on this device" action={<a className="inline-flex min-h-8 items-center text-sm font-medium underline underline-offset-2" href={href("check")}>Open a drop file</a>}>If you saved a backup, you can open it on the Check page.</Notice>;
   return <Own d={d} />;
 }
 
@@ -28,7 +31,7 @@ export function useWhen(d: Saved): When {
   const p = proofState(d);
   if (p.s === "confirmed") return { s: "confirmed", time: p.time };
   if (p.s === "ready") return busy === "busy" ? { s: "checking" } : busy ? { s: "failed", reason: busy } : { s: "unreachable" };
-  if (p.s === "none" && busy === "busy") return { s: "checking" };
+  if (p.s === "none" && busy === "busy") return { s: "recording" };
   return { s: p.s };
 }
 
@@ -69,14 +72,14 @@ function Own({ d }: { d: Saved }) {
         </div>
         <Menu.Root>
           <Menu.Trigger render={<button type="button" aria-label="More" className="press grid size-10 shrink-0 place-items-center rounded-lg border huet-border-20 hover:huet-bg-10 data-popup-open:huet-bg-10" />}><IconDots size={18} /></Menu.Trigger>
-          <Menu.Portal>
+          <Menu.Portal container={layer}>
             <Menu.Positioner align="end" sideOffset={6} className="z-40">
               <Menu.Popup className="pop min-w-56 rounded-lg border huet-bg-0 huet-border-20 p-1 shadow-lg outline-none">
                 <MenuItem onClick={() => void backUp([d])}><IconDeviceFloppy size={17} stroke={1.6} />Save a backup</MenuItem>
                 {!receipt.prediction && <MenuItem onClick={() => go(`new/after/${d.root}`)}><IconVersions size={17} stroke={1.6} />Make a new version</MenuItem>}
                 <MenuItem onClick={() => go(`paper/${d.root}`)}><IconPrinter size={17} stroke={1.6} />Print a record</MenuItem>
                 {opens && opens.getTime() > Date.now() && <MenuItem onClick={() => saveFile(calendar(d, opens), "hashdrop-opens.ics", "text/calendar")}><IconCalendarPlus size={17} stroke={1.6} />Add opening date to calendar</MenuItem>}
-                <MenuItem className="huet-text-red-100" onClick={() => void remove()}>Remove from this device</MenuItem>
+                <MenuItem onClick={() => void remove()}><IconTrash size={17} stroke={1.6} />Remove from this device</MenuItem>
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>
@@ -93,7 +96,7 @@ function Own({ d }: { d: Saved }) {
           If its data is cleared, nobody can bring your documents back, and the fingerprint alone proves nothing.
         </Notice>
       )}
-      {newer && <Notice action={<a className="text-sm font-medium underline underline-offset-2" href={href(`drop/${newer.root}`)}>Open it</a>}>“{newer.title}” came after this drop and includes its fingerprint.</Notice>}
+      {newer && <Notice action={<a className="inline-flex min-h-8 items-center text-sm font-medium underline underline-offset-2" href={href(`drop/${newer.root}`)}>Open it</a>}>“{newer.title}” came after this drop and includes its fingerprint.</Notice>}
 
       <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-4">
@@ -103,6 +106,7 @@ function Own({ d }: { d: Saved }) {
         </div>
         <div className="grid gap-6">
           <SharePanel d={d} many={docs.length > 1} />
+          {network && !receipt.prediction && <Suspense><DropCertificate root={d.root} id={receipt.proofs.find((p) => p.type === "ethereum")?.id} /></Suspense>}
           <section className="grid gap-2">
             <h2 className="text-sm font-medium">Fingerprint</h2>
             <Fingerprint root={d.root} />

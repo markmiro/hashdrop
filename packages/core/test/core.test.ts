@@ -4,14 +4,14 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
-import { createDrop, createPrediction, shareable, openTimed, predictionRoot, openPrediction } from "../src/drop.ts";
+import { createDrop, createPrediction, sealedSize, shareable, openTimed, predictionRoot, openPrediction } from "../src/drop.ts";
 import { checkContents, findDocument } from "../src/check.ts";
 import { bytesToHex, fromBase64, hexToBytes, randomBytes, sha256, toBase64, utf8ToBytes } from "../src/bytes.ts";
 import { bitcoinHeights, checkBitcoin, parseOts, stamp, upgrade, writeOts } from "../src/ots.ts";
 import { packLink, packZip, unpackLink, unpackZip, type Files } from "../src/pack.ts";
 import { parseReceipt } from "../src/receipt.ts";
 import { compareVersions, findRelease, readManifest, releaseMessage } from "../src/release.ts";
-import { roundAfter, roundOpensAt } from "../src/time.ts";
+import { lockedUntil, roundAfter, roundOpensAt } from "../src/time.ts";
 import { buildTree, type Entry, nodeHash, redact, rootOf } from "../src/tree.ts";
 
 const live = process.env.LIVE ? test : test.skip;
@@ -199,8 +199,13 @@ describe("time locks", () => {
     expect((await openPrediction(me, p.root, p.sealed)).text).toBe("Rain on Tuesday 🌧");
     await expect(openPrediction(thief, p.root, p.sealed)).rejects.toThrow("doesn't match");
   });
+  test("the size estimate is exact, quotes and emoji included", async () => {
+    for (const text of ["", "Rain", '"\n\\\u0001', "👨‍👩‍👧‍👦".repeat(9)])
+      expect((await createPrediction("0x" + "11".repeat(20), text, new Date(Date.now() + 1e7))).sealed.length).toBe(sealedSize(text));
+    await expect(createPrediction("0x" + "11".repeat(20), '"'.repeat(1100), new Date())).rejects.toThrow("too long");
+  });
   test("lengths that land on a full base64 line still decode", async () => {
-    const { lock, lockedUntil } = await import("../src/lock.ts");
+    const { lock } = await import("../src/lock.ts");
     for (let n = 0; n < 48; n++) expect(lockedUntil(await lock(1000, new Uint8Array(n))).round).toBe(1000);
   }, 60_000);
 });

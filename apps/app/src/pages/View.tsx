@@ -123,7 +123,7 @@ export function Reader({ pkg: given }: { pkg: Package }) {
         said={say(contents, when, { prediction: !!receipt.prediction, lockedUntil: opensAt })}
         action={canRetry && <Button size="sm" icon={<IconRefresh size={16} />} onClick={check}>Check again</Button>}
       />
-      {saved && !saved.kept && <Notice action={<a className="text-sm font-medium underline underline-offset-2" href={href(`drop/${receipt.root}`)}>Open your copy</a>}>This is what others see. It's your drop.</Notice>}
+      {saved && !saved.kept && <Notice action={<a className="inline-flex min-h-8 items-center text-sm font-medium underline underline-offset-2" href={href(`drop/${receipt.root}`)}>Open your copy</a>}>This is what others see. It's your drop.</Notice>}
 
       {opensAt && !due && <p className="huet-text-70">Opens {formatTime(opensAt)}, {formatRelative(opensAt)}. Keep this link: it already holds the locked copy.</p>}
       {opening === "busy" && <p className="flex items-center gap-2 huet-text-70"><Spinner />Opening the time lock</p>}

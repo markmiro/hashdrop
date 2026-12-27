@@ -50,7 +50,7 @@ try {
   if (dev) console.log(`\nTo look at it, with your own IPFS node running:\n  ipfs dag import ${here}/hashdrop-${version}.car\n  open http://${r.cid}.ipfs.localhost:8080/`);
   else {
     const notice = cidOf(latestPath);
-    const { chainId, rpc } = publisher.ethereum;
+    const { chainId } = publisher.ethereum;
     const releases = deployments[chainId]?.releases;
     console.log(`
 Nothing is published yet. Do these in order. docs/releasing.md explains each one.
@@ -66,7 +66,7 @@ Nothing is published yet. Do these in order. docs/releasing.md explains each one
 3. Tell the copies already out there. Pushing releases/latest.json to main is what GitHub readers see. Then:
      ipfs add --cid-version=1 releases/latest.json        # gives ${notice}
      ipfs name publish --key=hashdrop /ipfs/${notice}${publisher.ipns ? "" : "\n     (No IPNS name is set in releases/publisher.json, so the app doesn't look there yet.)"}
-     ${releases ? `cast send ${releases} "announce(bytes)" 0x$(xxd -p releases/latest.json | tr -d '\\n') --rpc-url ${rpc} --interactive` : `(Releases.sol isn't deployed on chain ${chainId}, so there is nothing to announce there yet.)`}`);
+     ${releases ? `cast send ${releases} "announce(bytes)" 0x$(xxd -p releases/latest.json | tr -d '\\n') --rpc-url <a server for chain ${chainId}> --interactive` : `(Releases.sol isn't deployed on chain ${chainId}, so there is nothing to announce there yet.)`}`);
   }
 } catch (e) {
   stop([(e as Error).message]);

@@ -1,0 +1,12 @@
+---
+import { docs } from "../lib/docs.ts";
+import { link } from "../lib/links.ts";
+interface Props { current: string }
+const { current } = Astro.props;
+---
+<ul class="-ml-3 text-[0.9375rem]">
+  {docs.map((d) => (
+    <li><a href={link(Astro.url.pathname, `docs/${d.id}/`)} aria-current={d.id === current ? "page" : undefined}
+      class="block rounded px-3 py-1.5 leading-snug text-huet-70 transition-colors duration-100 hover:text-huet-100 aria-[current=page]:font-semibold aria-[current=page]:text-huet-100">{d.data.title}</a></li>
+  ))}
+</ul>

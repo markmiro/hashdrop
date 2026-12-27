@@ -11,8 +11,8 @@ export type Saved = {
   receipt: Receipt;
   title: string;
   savedAt: number;
-  /** The Bitcoin block we last confirmed it in, so lists don't need the network. */
-  confirmed?: { time: number; height: number };
+  /** The block we last confirmed it in, so lists don't need the network. No chain means Bitcoin. */
+  confirmed?: { time: number; height: number; chainId?: number };
   /** When it was last saved outside this browser. */
   backedUpAt?: number;
   /** Someone else's drop, kept for reference. */
@@ -105,8 +105,8 @@ export async function sweepFiles() {
 }
 
 export const markBackedUp = (roots: string[]) => Promise.all(roots.map((r) => change(r, (d) => ({ ...d, backedUpAt: Date.now() }))));
-export const addProof = (root: string, proof: Receipt["proofs"][number]) =>
-  change(root, (d) => ({ ...d, receipt: { ...d.receipt, proofs: [...d.receipt.proofs, proof] } }));
+export const addProof = (root: string, proof: Receipt["proofs"][number], confirmed?: Saved["confirmed"]) =>
+  change(root, (d) => ({ ...d, receipt: { ...d.receipt, proofs: [...d.receipt.proofs, proof] }, ...(confirmed && { confirmed }) }));
 
 // ---------------------------------------------------------------- time proofs
 
@@ -149,7 +149,8 @@ export async function advance(root: string) {
   try {
     const btc = d.receipt.proofs.find((p) => p.type === "bitcoin");
     if (!btc) {
-      if (d.receipt.prediction || d.receipt.proofs.length) return setStamping(root);
+      // A prediction lives on Ethereum; there's nothing to send to Bitcoin.
+      if (d.receipt.prediction) return setStamping(root);
       const ots = toBase64(await stamp(hexToBytes(root)));
       await addProof(root, { type: "bitcoin", ots });
     } else {

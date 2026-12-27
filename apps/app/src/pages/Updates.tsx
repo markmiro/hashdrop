@@ -13,7 +13,8 @@ import { Button, CopyButton, LinkButton, Notice, PageTitle, Segments, Spinner, t
 import { Section } from "./Settings.tsx";
 
 export function Updates() {
-  const { state, notice, newer, silentSince } = useUpdates();
+  const { state, notice, newer, skipped, silentSince } = useUpdates();
+  const count = useDrops()?.size ?? 0;
   const move = useStore(sending);
   const place = here();
   return (
@@ -21,12 +22,12 @@ export function Updates() {
       <PageTitle>Updates</PageTitle>
       <div className="grid gap-3 not-empty:mb-9">
         {isDevelopment && <Notice tone="warn" title="This is a development build">It trusts a key that anyone can sign with. Don't open a new version it tells you about unless you made that version yourself.</Notice>}
-        {silentSince && <Notice tone="warn" title={`No word from anywhere since ${formatDay(silentSince)}`}>The places this copy looks may be down, blocked or moved, so there could be a new version it can't see.</Notice>}
+        {silentSince && <Silent since={silentSince} />}
         {move && !newer && <Progress move={move} />}
       </div>
       <div>
       {newer
-        ? <NewVersion m={newer} place={place} move={move} />
+        ? <NewVersion m={newer} place={place} move={move} skipped={skipped} count={count} />
         : <Section title="New version"><p>{state.checkedAt ? "None. You have the newest version this copy knows of." : "Not checked yet."}</p></Section>}
       <Section title="This copy"><ThisCopy place={place} notice={notice} /></Section>
       <Checking answers={state.answers} checkedAt={state.checkedAt} auto={state.auto} />
@@ -35,9 +36,9 @@ export function Updates() {
   );
 }
 
-function NewVersion({ m, place, move }: { m: Manifest; place: Place; move: Sending | null }) {
-  const { skipped } = useUpdates();
-  const count = useDrops()?.size ?? 0;
+export const Silent = ({ since }: { since: number }) => <Notice tone="warn" title={`No word from anywhere since ${formatDay(since)}`}>The places this copy looks may be down, blocked or moved, so there could be a new version it can't see.</Notice>;
+
+export function NewVersion({ m, place, move, skipped, count }: { m: Manifest; place: Place; move: Sending | null; skipped: boolean; count: number }) {
   const [busy, setBusy] = useState(false);
   const address = addressOf(m.cid, place);
   const file = htmlFile(m);
@@ -65,7 +66,7 @@ function NewVersion({ m, place, move }: { m: Manifest; place: Place; move: Sendi
           ? <Button kind="main" icon={open} onClick={() => moveTo(address)}>Open version {m.version}</Button>
           : <LinkButton kind={fromDisk ? "plain" : "main"} className={fromDisk ? "order-1" : ""} icon={open} href={address} target="_blank" rel="noopener">Open version {m.version}</LinkButton>}
         {file && <Button kind={fromDisk ? "main" : "plain"} busy={busy} icon={<IconDownload size={17} />} onClick={() => void download()}>Download HTML, {formatSize(file.size)}</Button>}
-        <Button kind="quiet" className="order-2" aria-label={skipped ? "Stop skipping this version" : "Skip this version"} onClick={() => updates.set(({ skipped: _, ...s }) => (skipped ? s : { ...s, skipped: m.version }))}>{skipped ? "Don't skip" : "Skip"}</Button>
+        <Button kind="quiet" className="order-2" aria-label={skipped ? "Stop skipping this version" : "Skip this version"} onClick={() => updates.set(({ skipped: _, ...s }) => (skipped ? s : { ...s, skipped: m.version }))}>{skipped ? "Stop skipping" : "Skip"}</Button>
       </div>
       <div className="w-full">
         {move ? <Progress move={move} />
@@ -81,7 +82,7 @@ function NewVersion({ m, place, move }: { m: Manifest; place: Place; move: Sendi
   );
 }
 
-function Progress({ move }: { move: Sending }) {
+export function Progress({ move }: { move: Sending }) {
   const host = new URL(move.address).host;
   const drops = plural(move.total, "drop");
   switch (move.s) {
@@ -115,7 +116,7 @@ function ByHand({ address, count, why }: { address: string; count: number; why: 
 
 const Step = ({ n, children }: { n: number; children: ReactNode }) => <li className="flex min-h-8 items-center gap-3"><span className="w-3 shrink-0 tabular-nums huet-text-60">{n}</span><span>{children}</span></li>;
 
-function ThisCopy({ place, notice }: { place: Place; notice: Manifest | undefined }) {
+export function ThisCopy({ place, notice }: { place: Place; notice: Manifest | undefined }) {
   const same = notice?.version === VERSION && place.kind === "ipfs" ? notice.cid === place.cid : undefined;
   return (
     <div className="grid gap-1">
@@ -123,7 +124,7 @@ function ThisCopy({ place, notice }: { place: Place; notice: Manifest | undefine
       <div className="grid gap-2 text-sm huet-text-70">
         {place.kind === "file" && <p>Opened from a file on this device. It only changes if you replace the file. Other web pages you open from your disk may be able to read what's kept here.</p>}
         {place.kind === "ipfs" && <p>Opened from IPFS. This address always means exactly these files, as long as {place.gateway} sends the right ones.</p>}
-        {place.kind === "ipns" && <p>Opened through an IPFS name, which can point to other files tomorrow. Open the address below a version's name to get a copy that never changes.</p>}
+        {place.kind === "ipns" && <p>Opened through an IPFS name, which can point to other files tomorrow. A copy opened by its own IPFS address, the long one starting with b, never changes.</p>}
         {place.kind === "shared" && <p>Opened through {place.gateway}.</p>}
         {place.kind === "web" && <p>Opened from {place.host}. Whoever runs that address can change the app without asking you. A copy from IPFS or from a file can't change like that.</p>}
         {same === true && <p>The address matches the signed notice for this version.</p>}
@@ -133,7 +134,7 @@ function ThisCopy({ place, notice }: { place: Place; notice: Manifest | undefine
   );
 }
 
-function Checking({ answers = {}, checkedAt, auto }: { answers: Record<string, Answer> | undefined; checkedAt: number | undefined; auto: boolean }) {
+export function Checking({ answers = {}, checkedAt, auto }: { answers: Record<string, Answer> | undefined; checkedAt: number | undefined; auto: boolean }) {
   const busy = useStore(checking);
   return (
     <Section title="Checking" text="Asks public places for a signed notice. They see your IP address, and nothing about your drops.">

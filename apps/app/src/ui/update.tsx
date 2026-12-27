@@ -1,7 +1,7 @@
 import { isCid } from "@hashdrop/core";
 import { moveTo } from "../lib/handoff.ts";
 import { useDrops } from "../lib/drops.ts";
-import { addressOf, here } from "../lib/place.ts";
+import { addressOf, here, type Place } from "../lib/place.ts";
 import { go, href } from "../lib/router.ts";
 import { useUpdates } from "../lib/updates.ts";
 import { Button, LinkButton, Notice } from "./kit.tsx";
@@ -20,9 +20,8 @@ export function UpdateDot() {
 }
 
 /** On `gateway/ipfs/<cid>/` every site is one origin to the browser. */
-export function SharedPlace() {
+export function SharedPlace({ place = here() }: { place?: Place }) {
   const all = useDrops();
-  const place = here();
   if (place.kind !== "shared") return null;
   const address = place.cid && isCid(place.cid) && place.cid.startsWith("b") ? addressOf(place.cid, place) : undefined;
   return (

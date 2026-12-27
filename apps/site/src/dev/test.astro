@@ -1,0 +1,48 @@
+---
+/** Each part of the site in every state. Only served by `pnpm dev`; it isn't built. */
+import { rootOf, tree, root, changedRoot, document } from "../lib/example.ts";
+import Base from "../layouts/Base.astro";
+import Changed from "../components/Changed.astro";
+import Code from "../components/Code.astro";
+import CopyButton from "../components/CopyButton.astro";
+import Download, { type Release } from "../components/Download.astro";
+import Example from "../components/Example.astro";
+import Hash from "../components/Hash.astro";
+import Levels from "../components/Levels.astro";
+import Mark from "../components/Mark.astro";
+import Networks from "../components/Networks.astro";
+import NotLive from "../components/NotLive.astro";
+import Record from "../components/Record.astro";
+import Sheet from "../components/Sheet.astro";
+import ShowOne from "../components/ShowOne.astro";
+import Tree from "../components/Tree.astro";
+
+const none: Release = { version: "", date: "", cid: "", files: [] };
+const made: Release = {
+  version: "1.0.0", date: "2027-01-15", cid: "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+  files: [
+    { name: "hashdrop-1.0.0.html", size: 1843200, sha256: root, what: "The whole app in one file. Open it from your disk, with no connection." },
+    { name: "hashdrop-1.0.0.zip", size: 912000, sha256: changedRoot, what: "The app as a folder, for your own web server or IPFS node." },
+    { name: "hashdrop-1.0.0-source.tar.gz", size: 402000, sha256: rootOf(tree), what: "The source code of this version." },
+  ],
+};
+---
+<Base title="Test page" description="Every part of the site in each state.">
+  <div class="wrap space-y-16 pt-10 [&>section>h2]:mb-5 [&>section>h2]:text-2xl">
+    <h1 class="text-3xl">Test page</h1>
+    <section><h2>Download: not released</h2><Download release={none} /></section>
+    <section><h2>Download: released (made-up data)</h2><Download release={made} /></section>
+    <section><h2>Download: released, on the home page</h2><Download release={made} brief /></section>
+    <section><h2>Levels</h2><Levels /></section>
+    <section><h2>Changed character</h2><Changed /></section>
+    <section><h2>Marks: empty, full, real</h2><div class="flex gap-6">{["0".repeat(64), "f".repeat(64), root].map((r) => <Mark root={r} class="size-28" />)}</div><Hash value={root} class="mt-4" /></section>
+    <section><h2>Record</h2><Record /></section>
+    <section><h2>Not live</h2><NotLive /></section>
+    <section class="prose"><h2>Tree, and showing one</h2><ShowOne /><Tree node={tree} /></section>
+    <section><h2>Sheet with a long line</h2><div class="max-w-xs"><Sheet name={`a-very-long-file-name-that-goes-on-${"and-on-".repeat(6)}.txt`} text={document.text} /></div></section>
+    <section><h2>Code, short and long</h2><div class="space-y-4"><Code><code>ots --version</code></Code><Code><code>{`shasum -a 256 ${"a-long-path/".repeat(20)}file.txt`}</code></Code></div></section>
+    <section class="prose"><h2>Networks</h2><Networks /></section>
+    <section><h2>Copy</h2><CopyButton value="copied" /></section>
+  </div>
+  <div class="mt-16"><Example /></div>
+</Base>

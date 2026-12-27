@@ -1,10 +1,12 @@
 import { markPaths } from "@hashdrop/brand";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { IconCheck, IconCopy, IconX } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCheck, IconCopy, IconX } from "@tabler/icons-react";
 import { type ComponentProps, memo, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createStore, useStore } from "../lib/store.ts";
 
+/** Menus and dialogs go inside the themed page, not beside it: Huet can only color one tree. */
+export const layer = document.getElementById("root");
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 // ---------------------------------------------------------------- buttons
@@ -13,7 +15,7 @@ const KIND = {
   main: "huet-bg-95 hover:huet-bg-80 huet-bg/text-100 font-medium",
   plain: "huet-bg-5 hover:huet-bg-10 huet-text-100 border huet-border-20",
   quiet: "huet-text-70 hover:huet-bg-10 hover:huet-text-100",
-  danger: "huet-text-red-100 hover:huet-bg-red-10",
+  danger: "huet-text-100 hover:huet-bg-red-10",
 };
 const SIZE = { sm: "h-8 px-2.5 text-[13px] gap-1.5 rounded-md", md: "h-10 px-4 text-[15px] gap-2 rounded-lg", lg: "h-12 px-5 text-base gap-2 rounded-lg" };
 
@@ -53,7 +55,7 @@ export function Tip({ label, children }: { label: string; children: React.ReactE
   return (
     <BaseTooltip.Root>
       <BaseTooltip.Trigger render={children} />
-      <BaseTooltip.Portal>
+      <BaseTooltip.Portal container={layer}>
         <BaseTooltip.Positioner sideOffset={6} className="z-50">
           <BaseTooltip.Popup className="pop rounded-md huet-bg-95 px-2 py-1 text-xs">{label}</BaseTooltip.Popup>
         </BaseTooltip.Positioner>
@@ -107,7 +109,8 @@ export function CopyButton({ text, children, ...rest }: { text: string } & Omit<
 export function Fingerprint({ root }: { root: string }) {
   const [copied, run] = useCopied();
   return (
-    <button type="button" onClick={() => run(root)} className="press group flex w-full items-center gap-3 rounded-lg huet-bg-5 px-3 py-2.5 text-left hover:huet-bg-10" aria-label="Copy the fingerprint">
+    <button type="button" onClick={() => run(root)} className="press group flex w-full items-center gap-3 rounded-lg huet-bg-5 px-3 py-2.5 text-left hover:huet-bg-10">
+      <span className="sr-only">Copy the fingerprint</span>
       <span className="grid grow grid-cols-[repeat(auto-fill,minmax(8ch,1fr))] gap-x-3 font-mono text-[13px] leading-5 huet-text-80">
         {root.match(/.{1,8}/g)!.map((g, i) => <span key={i}>{g}</span>)}
       </span>
@@ -122,15 +125,20 @@ export const inputClass = "w-full rounded-lg border huet-bg-0 huet-border-30 px-
 
 export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string | undefined; children: (p: { id: string; "aria-describedby": string | undefined; "aria-invalid": boolean | undefined }) => ReactNode }) {
   const id = useId();
-  const note = error ?? hint;
+  const note = error || hint;
   return (
     <div className="grid gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
       {children({ id, "aria-describedby": note ? `${id}-n` : undefined, "aria-invalid": !!error || undefined })}
-      {note && <p id={`${id}-n`} className={cx("text-sm", error ? "huet-text-red-100" : "huet-text-60")}>{note}</p>}
+      {note && <p id={`${id}-n`} className={cx("text-sm", !error && "huet-text-60")}>{error ? <Bad>{error}</Bad> : note}</p>}
     </div>
   );
 }
+
+/** Something wrong, in a sentence. The icon carries the color: red words are too faint to read easily. */
+export const Bad = ({ children }: { children: ReactNode }) => (
+  <span className="inline-flex items-start gap-1.5"><IconAlertTriangle size="1.15em" className="mt-[0.18em] shrink-0 huet-text-red-100" aria-hidden /><span className="min-w-0">{children}</span></span>
+);
 
 /** One of a few, all visible, each saying what it means. */
 export function Choices<T extends string>({ label, value, onChange, options, className }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; title: string; text: string; icon?: ReactNode }[]; className?: string }) {
@@ -143,7 +151,7 @@ export function Choices<T extends string>({ label, value, onChange, options, cla
           <label key={o.value} className="flex gap-3 rounded-lg border huet-border-20 p-3.5 hover:huet-bg-5 has-checked:huet-bg-5 has-checked:huet-border-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-huet-blue">
             <input type="radio" name={name} className="sr-only" checked={value === o.value} onChange={() => onChange(o.value)} />
             {o.icon && <span className="mt-px huet-text-70">{o.icon}</span>}
-            <span className="grid gap-0.5">
+            <span className="grid min-w-0 grow gap-0.5 [overflow-wrap:anywhere]">
               <span className="text-[15px] leading-5 font-medium">{o.title}</span>
               <span className="text-sm huet-text-70">{o.text}</span>
             </span>
@@ -158,9 +166,9 @@ export function Choices<T extends string>({ label, value, onChange, options, cla
 export function Segments<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; title?: string }[] }) {
   const name = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full gap-0.5 rounded-lg huet-bg-10 p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full gap-0.5 rounded-lg border huet-border-20 p-0.5">
       {options.map((o) => (
-        <label key={o.value} title={o.title} className="grid h-8 grow place-items-center rounded-md px-3 text-sm whitespace-nowrap huet-text-70 hover:huet-text-100 has-checked:huet-bg-0 has-checked:huet-text-100 has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-huet-blue">
+        <label key={o.value} title={o.title} className="grid h-8 grow place-items-center rounded-md px-3 text-sm whitespace-nowrap huet-text-70 hover:huet-text-100 has-checked:huet-bg-10 has-checked:font-medium has-checked:huet-text-100 has-focus-visible:outline-2 has-focus-visible:outline-huet-blue">
           <input type="radio" name={name} className="sr-only" checked={value === o.value} onChange={() => onChange(o.value)} aria-label={o.title} />
           {o.label}
         </label>
@@ -216,12 +224,12 @@ export function Toasts() {
 export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   return (
     <BaseDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-      <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-40 bg-black/40 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <BaseDialog.Popup className={cx("fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl huet-bg-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl transition-[opacity,translate,scale] duration-200 ease-out data-ending-style:translate-y-4 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:opacity-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 sm:data-ending-style:-translate-y-1/2 sm:data-ending-style:scale-[0.98] sm:data-starting-style:-translate-y-1/2 sm:data-starting-style:scale-[0.98]", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <BaseDialog.Title className="text-lg font-semibold">{title}</BaseDialog.Title>
-            <BaseDialog.Close className="press -mr-1.5 grid size-9 place-items-center rounded-md huet-text-70 hover:huet-bg-10 hover:huet-text-100" aria-label="Close"><IconX size={18} /></BaseDialog.Close>
+      <BaseDialog.Portal container={layer}>
+        <BaseDialog.Backdrop className="fixed inset-0 z-40 huet-scrim/50 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <BaseDialog.Popup className={cx("fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl border huet-bg-0 huet-border-10 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl transition-[opacity,translate,scale] duration-200 ease-out data-ending-style:translate-y-4 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:opacity-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 sm:data-ending-style:-translate-y-1/2 sm:data-ending-style:scale-[0.98] sm:data-starting-style:-translate-y-1/2 sm:data-starting-style:scale-[0.98]", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+          <div className="mb-4 flex items-start justify-between gap-4">
+            <BaseDialog.Title className="min-w-0 pt-1 text-lg font-semibold [overflow-wrap:anywhere]">{title}</BaseDialog.Title>
+            <BaseDialog.Close className="press -mr-1.5 grid size-9 shrink-0 place-items-center rounded-md huet-text-70 hover:huet-bg-10 hover:huet-text-100" aria-label="Close"><IconX size={18} /></BaseDialog.Close>
           </div>
           {children}
         </BaseDialog.Popup>

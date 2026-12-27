@@ -1,6 +1,7 @@
 import type { Storage } from "@hashdrop/core";
 import { IconBrightnessHalf, IconMoon, IconSun } from "@tabler/icons-react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
+import { type Network, network, rpcSetting } from "../lib/network.ts";
 import { storageSetting } from "../lib/settings.ts";
 import { href } from "../lib/router.ts";
 import { useStore } from "../lib/store.ts";
@@ -14,7 +15,7 @@ export function Section({ title, text, children }: { title: string; text?: React
   return (
     <section className="grid gap-x-10 gap-y-4 py-7 first:pt-0 md:grid-cols-[220px_minmax(0,1fr)]">
       <div><h2 className="font-medium">{title}</h2>{text && <p className="mt-1 text-sm huet-text-70">{text}</p>}</div>
-      <div className="grid justify-items-start gap-4">{children}</div>
+      <div className="grid content-start items-start justify-items-start gap-4">{children}</div>
     </section>
   );
 }
@@ -38,6 +39,7 @@ export function Settings() {
         </div>
       </Section>
       <StorageSection />
+      {network && <ServerSection n={network} />}
       <UpdatesSection />
     </div>
   );
@@ -79,6 +81,23 @@ function StorageSection() {
           <div><Button type="submit">Save</Button></div>
         </form>
       )}
+    </Section>
+  );
+}
+
+function ServerSection({ n }: { n: Network }) {
+  const saved = useStore(rpcSetting)[n.chainId] ?? "";
+  const [url, setUrl] = useState(saved);
+  return (
+    <Section title="Ethereum server" text={`Reads and sends predictions and certificates on ${n.name}. Leave it empty to use public ones, which can see your internet address and what you look up.`}>
+      <form className="grid w-full max-w-md gap-3" onSubmit={(e) => {
+        e.preventDefault();
+        rpcSetting.set(({ [n.chainId]: _, ...rest }) => (url.trim() ? { ...rest, [n.chainId]: url.trim() } : rest));
+        toast(url.trim() ? "Saved on this device" : "Using the public servers");
+      }}>
+        <Field label="Server address (RPC)">{(p) => <input {...p} type="url" className={inputClass} placeholder={n.rpcs[0]} value={url} onChange={(e) => setUrl(e.target.value)} />}</Field>
+        <div><Button type="submit">Save</Button></div>
+      </form>
     </Section>
   );
 }

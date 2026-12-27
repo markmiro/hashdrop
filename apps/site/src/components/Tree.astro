@@ -1,0 +1,16 @@
+---
+import type { Node } from "../lib/example.ts";
+import Icon from "./Icon.astro";
+import Mark from "./Mark.astro";
+interface Props { node: Node; depth?: number }
+const { node, depth = 0 } = Astro.props;
+---
+<ul class="list-none! p-0! text-[0.9375rem]">
+  <li class="mt-0!">
+    <div class:list={["flex items-center gap-2 py-1", node.t === "hidden" ? "text-huet-70" : "text-huet-100"]} style={`padding-left:${depth * 1.35}rem`}>
+      {node.t === "drop" ? <Mark root={node.root} class="size-5 shrink-0" /> : <Icon name={node.t} class="size-5 shrink-0" />}
+      {node.t === "hidden" ? <span>Hidden <code class="ml-1 opacity-100">{node.hash.slice(0, 8)}…</code></span> : <span>{node.name}</span>}
+    </div>
+    {node.t === "folder" && node.children.map((c) => <Astro.self node={c} depth={depth + 1} />)}
+  </li>
+</ul>

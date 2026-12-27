@@ -14,7 +14,7 @@ import { askAll, placesToAsk, type Publisher } from "./updates.ts";
 const cid = `b${"a".repeat(58)}`;
 const notice = (version: string) => sign(JSON.stringify({ version, date: "2026-12-27", cid, notes: [], files: [] }), devKey.privateKey);
 const account = "0x00000000000000000000000000000000000000aa";
-const nothing: Publisher = { key: devKey.publicKey, developmentKey: devKey.publicKey, github: "", ipns: "", ethereum: { chainId: 31337, rpc: "", publisher: "" } };
+const nothing: Publisher = { key: devKey.publicKey, developmentKey: devKey.publicKey, github: "", ipns: "", ethereum: { chainId: 8453, publisher: "" } };
 const listen = (s: Server) => new Promise<string>((ok) => s.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${(s.address() as { port: number }).port}`)));
 
 describe("where a copy was opened from", () => {
@@ -38,7 +38,7 @@ describe("where a copy was opened from", () => {
 });
 
 test("places that aren't set up are listed, not asked", async () => {
-  const places = placesToAsk({ ...nothing, ethereum: { ...nothing.ethereum, chainId: 8453 } }, ["https://nowhere.invalid/ipfs/"]);
+  const places = placesToAsk(nothing, ["https://nowhere.invalid/ipfs/"]);
   expect(places.map((p) => [p.name, p.load.length])).toEqual([["Base", 0], ["IPFS", 0], ["GitHub", 0]]);
   expect(await askAll(places, nothing.key)).toEqual({ signed: undefined, answers: {} });
 });
@@ -71,22 +71,22 @@ describe("Releases.sol, GitHub and IPNS", () => {
   }, 30_000);
   afterAll(() => { chain.close(); web.close(); node.kill(); rmSync(dir, { recursive: true, force: true }); });
 
-  const ask = () => askAll(placesToAsk({ ...nothing, github: site, ipns: name, ethereum: { chainId: 31337, rpc, publisher: account } }, ["http://127.0.0.1:9/ipfs/", `http://127.0.0.1:${gateway}/ipfs/`]), nothing.key);
+  const ask = () => askAll(placesToAsk({ ...nothing, github: site, ipns: name, ethereum: { chainId: 8453, publisher: account } }, ["http://127.0.0.1:9/ipfs/", `http://127.0.0.1:${gateway}/ipfs/`], { name: "Base", rpcs: ["http://127.0.0.1:9/", rpc], releases: account }), nothing.key);
 
   test("the newest signed notice wins, wherever it is", async () => {
     onChain = JSON.stringify(notice("1.1.0"));
     onWeb = { status: 200, body: JSON.stringify(notice("1.10.0")) };
     const { signed, answers } = await ask();
-    expect(answers).toEqual({ "Ethereum chain 31337": { version: "1.1.0" }, IPFS: { version: "1.2.0" }, GitHub: { version: "1.10.0" } });
+    expect(answers).toEqual({ Base: { version: "1.1.0" }, IPFS: { version: "1.2.0" }, GitHub: { version: "1.10.0" } });
     expect(JSON.parse(signed!.manifest).version).toBe("1.10.0");
   });
   test("says what was wrong with each", async () => {
     onChain = "";
     onWeb = { status: 404, body: "" };
-    expect((await ask()).answers).toMatchObject({ "Ethereum chain 31337": { error: "No release there yet" }, GitHub: { error: "No release there yet" }, IPFS: { version: "1.2.0" } });
+    expect((await ask()).answers).toMatchObject({ Base: { error: "No release there yet" }, GitHub: { error: "No release there yet" }, IPFS: { version: "1.2.0" } });
     onChain = "{}";
     onWeb = { status: 200, body: "<html>" };
-    expect((await ask()).answers).toMatchObject({ "Ethereum chain 31337": { error: "Not a release notice" }, GitHub: { error: "Not a release notice" } });
+    expect((await ask()).answers).toMatchObject({ Base: { error: "Not a release notice" }, GitHub: { error: "Not a release notice" } });
     onWeb = { status: 500, body: "" };
     expect((await ask()).answers.GitHub).toEqual({ error: "Didn't answer" });
   });

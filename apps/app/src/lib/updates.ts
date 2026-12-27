@@ -1,6 +1,6 @@
-import { deployments } from "@hashdrop/contracts";
 import { bytesToHex, bytesToUtf8, compareVersions, findRelease, GATEWAYS, hexToBytes, type Manifest, readManifest, sha256, type SignedManifest, type Source } from "@hashdrop/core";
 import committed from "../../../../releases/publisher.json" with { type: "json" };
+import { type Network, networks, rpcSetting } from "./network.ts";
 import { gatewaysFor, here } from "./place.ts";
 import { createSetting, createStore, useStore } from "./store.ts";
 
@@ -70,17 +70,22 @@ async function fromChain(rpc: string, address: string, account: string): Promise
   }
 }
 
+type Chain = Pick<Network, "name" | "rpcs" | "releases">;
 /** Every place a notice can be, by the name people see. No loaders: not set up. */
-export function placesToAsk(p: Publisher, gateways: string[]): { name: string; load: Source["load"][] }[] {
-  const releases = deployments[p.ethereum.chainId]?.releases;
+export function placesToAsk(p: Publisher, gateways: string[], chain?: Chain): { name: string; load: Source["load"][] }[] {
+  const { publisher: account } = p.ethereum;
+  // Gateways and Ethereum servers can be behind each other, so each is asked and the newest notice counts.
   return [
-    { name: p.ethereum.chainId === 8453 ? "Base" : `Ethereum chain ${p.ethereum.chainId}`, load: releases && p.ethereum.publisher ? [() => fromChain(p.ethereum.rpc, releases, p.ethereum.publisher)] : [] },
-    // Gateways can be behind each other, so each is asked and the newest notice counts.
+    { name: chain?.name ?? "Base", load: chain?.releases && account ? chain.rpcs.map((rpc) => () => fromChain(rpc, chain.releases!, account)) : [] },
     { name: "IPFS", load: p.ipns ? gateways.map((g) => () => getJson(`${g.replace(/\/ipfs\/$/, "/ipns/")}${p.ipns}`)) : [] },
     { name: "GitHub", load: p.github ? [() => getJson(p.github)] : [] },
   ];
 }
-const places = () => placesToAsk(publisher, gatewaysFor(here(), GATEWAYS));
+function places() {
+  const chain = networks.find((n) => n.chainId === publisher.ethereum.chainId);
+  const own = chain && rpcSetting.get()[chain.chainId];
+  return placesToAsk(publisher, gatewaysFor(here(), GATEWAYS), chain && { ...chain, ...(own && { rpcs: [own] }) });
+}
 export const placeNames = () => places().map(({ name, load }) => ({ name, on: load.length > 0 }));
 
 export async function askAll(list: ReturnType<typeof placesToAsk>, key: string) {

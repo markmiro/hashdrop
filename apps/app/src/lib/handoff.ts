@@ -9,6 +9,7 @@ import { checkContents, fileHashes, hashBlob, parseReceipt, randomBytes, type Re
 import { checkTheme, type Theme } from "huet";
 import * as db from "./db.ts";
 import { advanceAll, drops, fileBlob, loadDrops, type Saved, titleOf } from "./drops.ts";
+import { rpcSetting } from "./network.ts";
 import { storageSetting } from "./settings.ts";
 import { createStore, type Store } from "./store.ts";
 import { type Mode, setMode, setTheme } from "./theme.ts";
@@ -19,7 +20,7 @@ const PROTOCOL = "move/1";
 const HELLO_WAIT = 20_000;
 const REPLY_WAIT = 15_000;
 
-type Look = { theme?: unknown; mode?: string | undefined; auto?: boolean; ipfs?: boolean };
+type Look = { theme?: unknown; mode?: string | undefined; auto?: boolean; left?: boolean };
 type FromNew = { t: "hello" } | { t: "next"; i: number } | { t: "done" } | { t: "no" };
 type FromOld = { t: "offer"; drops: number; bytes: number; look: Look } | { t: "drop"; i: number; drop: Partial<Saved>; files: [string, Blob][] };
 
@@ -63,7 +64,7 @@ export function moveTo(address: string) {
       const theme = localSetting("theme");
       send({
         t: "offer", drops: list.length, bytes: list.reduce((n, d) => n + sizeOf(d.receipt), 0),
-        look: { theme: theme && JSON.parse(theme), mode: localSetting("mode") ?? undefined, auto: updates.get().auto, ipfs: !!storageSetting.get() },
+        look: { theme: theme && JSON.parse(theme), mode: localSetting("mode") ?? undefined, auto: updates.get().auto, left: !!storageSetting.get() || Object.values(rpcSetting.get()).some(Boolean) },
       });
       set("asking");
     } else if (m?.t === "next" && list[m.i]) {
@@ -96,7 +97,7 @@ export type Receiving =
   | { s: "lost" }                                                            // nobody to copy from
   | { s: "asking"; from: string; drops: number; bytes: number; colors: boolean }
   | { s: "copying"; at: number; total: number; quiet: boolean }              // quiet: the old tab stopped answering
-  | { s: "done"; copied: number; had: number; bad: number; ipfs: boolean }
+  | { s: "done"; copied: number; had: number; bad: number; left: boolean }                 // left: some settings stayed behind
   | { s: "cut"; copied: number; total: number; why: "closed" | "full" | "unsaved" }  // stopped part-way
   | { s: "refused" };
 
@@ -167,7 +168,7 @@ export function receive(code: string, address: string) {
       } catch { bad++; }
     }
     send({ t: "done" });
-    finish({ s: "done", copied, had, bad, ipfs: !!look?.ipfs });
+    finish({ s: "done", copied, had, bad, left: !!look?.left });
   }
   /** Whatever happened, the two tabs have nothing more to do with each other. */
   function finish(s: Receiving) {

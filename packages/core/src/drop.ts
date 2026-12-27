@@ -66,12 +66,16 @@ export function shareable({ receipt, files }: Package, share: Share): Package {
 
 // ---------------------------------------------------------------- predictions
 
-export const MAX_PREDICTION_BYTES = 1120;
+/** What the contract takes, sealed. */
+export const MAX_SEALED = 2048;
+/** Size once sealed, without sealing it: the lock itself adds 359 bytes. */
+export const sealedSize = (text: string) => 359 + utf8ToBytes(JSON.stringify({ salt: "0".repeat(64), text })).length;
 
 export const predictionRoot = (p: Prediction): Hex =>
   bytesToHex(hashParts("prediction", hexToBytes(p.author), hexToBytes(p.salt), utf8ToBytes(p.text)));
 
 export async function createPrediction(author: string, text: string, opensAt: Date) {
+  if (sealedSize(text) > MAX_SEALED) throw new Error("This prediction is too long");
   const prediction: Prediction = { author: author.replace(/^0x/, "").toLowerCase(), salt: bytesToHex(randomBytes(32)), text };
   const round = roundAfter(opensAt);
   const { lock } = await import("./lock.ts");

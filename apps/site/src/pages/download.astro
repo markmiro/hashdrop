@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import Download from "../components/Download.astro";
+import release from "../data/release.json";
+---
+<Base title="Download" description="Open HashDrop from IPFS, or download it and run it from your own disk.">
+  <div class="wrap pt-10">
+    <h1 class="mb-6 text-[2.125rem] leading-tight tracking-[-0.02em]">Download</h1>
+    <Download release={release} />
+  </div>
+</Base>

@@ -1,0 +1,56 @@
+---
+import { link, REPO } from "../lib/links.ts";
+import Code from "./Code.astro";
+import CopyButton from "./CopyButton.astro";
+
+export interface Release { version: string; date: string; cid: string; files: { name: string; size: number; sha256: string; what: string }[] }
+interface Props { release: Release; brief?: boolean }
+const { release, brief } = Astro.props;
+const to = (path: string) => link(Astro.url.pathname, path);
+
+const size = (n: number) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toFixed(1)} MB`);
+const date = release.date && new Date(release.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const file = release.files[0]?.name ?? "";
+---
+{!release.cid ? (
+  <div class="max-w-[38rem]">
+    <p class="font-semibold text-huet-100">Not released yet</p>
+    <p class="mt-1">There is nothing to download today. The code is public, so you can <a class="link" href={to("docs/run-it-yourself/")}>run it yourself</a> or <a class="link" href={REPO}>read it on GitHub</a>.</p>
+  </div>
+) : (
+  <div>
+    <p>Version {release.version}, {date}</p>
+    <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+      {/* A subdomain gateway gives each copy its own storage. On a shared address, other pages could read your drops. */}
+      <a class="ink button" href={`https://${release.cid}.ipfs.inbrowser.link/`}>Open from IPFS</a>
+      {brief && <a class="link" href={to("download/")}>Files to keep and run offline</a>}
+    </div>
+    {!brief && <>
+      <p class="mt-3 max-w-[38rem] text-[0.9375rem] text-huet-70">Your copy stays on this version until you choose another. If that address is down, any <a class="link" href="https://ipfs.github.io/public-gateway-checker/">IPFS gateway</a> or your own node can open the same one:</p>
+      <p class="mt-2 flex max-w-[38rem] items-center gap-2"><code class="font-mono text-[0.8125rem] break-all">{release.cid}</code><CopyButton value={release.cid} label="Copy the IPFS address" /></p>
+
+      <h2 class="mt-14 text-2xl tracking-tight">Files</h2>
+      <ul class="mt-4 border-t border-huet-20">
+        {release.files.map((f) => (
+          <li class="border-b border-huet-20 py-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+              <a class="link font-semibold break-all text-huet-100" href={`${REPO}/releases/download/v${release.version}/${f.name}`}>{f.name}</a>
+              <span class="text-[0.9375rem] text-huet-70 tabular-nums">{size(f.size)}</span>
+            </div>
+            <p class="text-[0.9375rem]">{f.what}</p>
+            <p class="mt-1 flex items-center gap-2 text-huet-70"><code class="font-mono text-[0.8125rem] break-all"><span class="sr-only">SHA-256 </span>{f.sha256}</code><CopyButton value={f.sha256} label={`Copy the SHA-256 of ${f.name}`} /></p>
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="mt-14 text-2xl tracking-tight">Check what you downloaded</h2>
+      <p class="mt-3 max-w-[38rem]">Work out the file’s SHA-256 on your own computer. It should be the same as the one above, character for character.</p>
+      <div class="mt-5 grid gap-6 md:grid-cols-3">
+        {[["Mac", `shasum -a 256 ${file}`], ["Windows, in PowerShell", `Get-FileHash ${file}`], ["Linux", `sha256sum ${file}`]].map(([os, command]) => (
+          <div class="min-w-0"><h3 class="mb-2">{os}</h3><Code><code>{command}</code></Code></div>
+        ))}
+      </div>
+      <p class="mt-4 max-w-[38rem] text-[0.9375rem] text-huet-70">Windows prints capital letters. That makes no difference.</p>
+    </>}
+  </div>
+)}
