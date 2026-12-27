@@ -69,7 +69,12 @@ describe("Releases.sol, GitHub and IPNS", () => {
     node = spawn(kubo.path(), ["daemon", "--offline"], { env });
     await new Promise<void>((ok) => node.stdout!.on("data", (d) => { gateway = /Gateway server listening on \/ip4\/127\.0\.0\.1\/tcp\/(\d+)/.exec(d)?.[1] ?? gateway; if (String(d).includes("Daemon is ready")) ok(); }));
   }, 30_000);
-  afterAll(() => { chain.close(); web.close(); node.kill(); rmSync(dir, { recursive: true, force: true }); });
+  afterAll(async () => {
+    chain.close(); web.close();
+    // It writes to the folder until it has really stopped.
+    await new Promise((ok) => { node.once("exit", ok); node.kill(); });
+    rmSync(dir, { recursive: true, force: true });
+  });
 
   const ask = () => askAll(placesToAsk({ ...nothing, github: site, ipns: name, ethereum: { chainId: 8453, publisher: account } }, ["http://127.0.0.1:9/ipfs/", `http://127.0.0.1:${gateway}/ipfs/`], { name: "Base", rpcs: ["http://127.0.0.1:9/", rpc], releases: account }), nothing.key);
 

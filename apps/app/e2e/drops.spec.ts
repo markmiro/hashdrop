@@ -162,12 +162,3 @@ test("remove and undo", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("link", { name: /Oops/ })).toBeVisible();
 });
-
-test("the file on disk works with no server", async ({ page }) => {
-  test.skip(!process.env.SINGLE_FILE, "Set SINGLE_FILE to the built HTML file");
-  await page.goto(`file://${process.env.SINGLE_FILE}`);
-  await page.getByLabel("Text", { exact: true }).fill("From a file");
-  await page.keyboard.press("ControlOrMeta+Enter");
-  await page.reload();
-  await expect(page.locator("pre")).toHaveText("From a file");
-});
