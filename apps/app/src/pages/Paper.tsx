@@ -34,8 +34,8 @@ export function Paper({ root }: { root: string }) {
           <div className="min-w-0 grow">
             <h1 className="text-xl font-semibold [overflow-wrap:anywhere]">{d.title}</h1>
             <p className="mt-1">
-              {p.s === "confirmed" ? <>The fingerprint below was recorded in Bitcoin block {p.height.toLocaleString()}, mined {formatTime(p.time)}. The documents listed here existed by then.</>
-                : <strong>Not proven yet. This record has no confirmed date. Print it again once Bitcoin confirms it.</strong>}
+              {p.s === "confirmed" ? <>The fingerprint below was recorded in {d.confirmed?.chainId ? "Ethereum (Base)" : "Bitcoin"} block {p.height.toLocaleString()}, {formatTime(p.time)}. The documents listed here existed by then.</>
+                : <strong>Not proven yet. This record has no confirmed date. Print it again once it's confirmed.</strong>}
             </p>
           </div>
         </header>

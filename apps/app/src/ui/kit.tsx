@@ -158,9 +158,9 @@ export function Choices<T extends string>({ label, value, onChange, options, cla
 export function Segments<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; title?: string }[] }) {
   const name = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full gap-0.5 rounded-lg huet-bg-10 p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full gap-0.5 rounded-lg border huet-border-20 p-0.5">
       {options.map((o) => (
-        <label key={o.value} title={o.title} className="grid h-8 grow place-items-center rounded-md px-3 text-sm whitespace-nowrap huet-text-70 hover:huet-text-100 has-checked:huet-bg-0 has-checked:huet-text-100 has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-huet-blue">
+        <label key={o.value} title={o.title} className="grid h-8 grow place-items-center rounded-md px-3 text-sm whitespace-nowrap huet-text-70 hover:huet-text-100 has-checked:huet-bg-10 has-checked:font-medium has-checked:huet-text-100 has-focus-visible:outline-2 has-focus-visible:outline-huet-blue">
           <input type="radio" name={name} className="sr-only" checked={value === o.value} onChange={() => onChange(o.value)} aria-label={o.title} />
           {o.label}
         </label>

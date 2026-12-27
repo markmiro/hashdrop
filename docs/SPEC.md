@@ -19,7 +19,9 @@ There is no HashDrop server. The app talks directly to public networks, and each
 
 ## Who can read a drop
 
-| Level | What gets published at drop time | Who can read it |
+Making a drop sends only the fingerprint out. Nothing else leaves the device until you share it.
+
+| Level | What the link or file you share holds | Who can read it |
 | --- | --- | --- |
 | **Private** | A fingerprint | Only you, until you share it |
 | **Timed** | A fingerprint and a locked copy | Nobody else until the date. Then anyone who has the drop |

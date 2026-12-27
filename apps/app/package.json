@@ -13,6 +13,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@hashdrop/brand": "workspace:*",
+    "@hashdrop/contracts": "workspace:*",
     "@hashdrop/core": "workspace:*",
     "@tabler/icons-react": "^3.62.0",
     "huet": "github:markmiro/huet#dist",

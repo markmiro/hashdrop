@@ -1,10 +1,11 @@
 import { checkContents, type Share, walk } from "@hashdrop/core";
 import { Menu } from "@base-ui/react/menu";
 import { IconCalendarPlus, IconCheck, IconCloudUpload, IconDeviceFloppy, IconDots, IconDownload, IconLink, IconPrinter, IconRefresh, IconShare2, IconVersions } from "@tabler/icons-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { advance, fileBlob, LEVELS, proofState, removeDrop, type Saved, useDrop, useDrops, useStamping } from "../lib/drops.ts";
 import { saveFile } from "../lib/files.ts";
 import { formatRelative, formatSize, formatTime } from "../lib/format.ts";
+import { network } from "../lib/network.ts";
 import { go, href } from "../lib/router.ts";
 import { storageSetting } from "../lib/settings.ts";
 import { backUp, prepare, type Prepared, putOnIpfs, saveShared } from "../lib/share.ts";
@@ -12,7 +13,9 @@ import { useStore } from "../lib/store.ts";
 import { DocTree, Preview } from "../ui/docs.tsx";
 import { Button, Fingerprint, Mark, Notice, Segments, Spinner, toast, useCopied } from "../ui/kit.tsx";
 import { say, Verdict, type When } from "../ui/verdict.tsx";
-import { MenuItem } from "./New.tsx";
+import { MenuItem } from "../ui/menu.tsx";
+
+const DropCertificate = lazy(() => import("./Predict.tsx").then((m) => ({ default: m.DropCertificate })));
 
 export function DropPage({ root }: { root: string }) {
   const all = useDrops();
@@ -103,6 +106,7 @@ function Own({ d }: { d: Saved }) {
         </div>
         <div className="grid gap-6">
           <SharePanel d={d} many={docs.length > 1} />
+          {network && !receipt.prediction && <Suspense><DropCertificate root={d.root} id={receipt.proofs.find((p) => p.type === "ethereum")?.id} /></Suspense>}
           <section className="grid gap-2">
             <h2 className="text-sm font-medium">Fingerprint</h2>
             <Fingerprint root={d.root} />

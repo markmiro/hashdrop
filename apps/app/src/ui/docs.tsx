@@ -58,7 +58,7 @@ function Row({ node, path, depth, open: startOpen, ...rest }: Omit<TreeProps, "n
 
   const body = (
     <>
-      {isFolder ? <IconChevronRight size={16} className={cx("shrink-0 huet-text-60 transition-transform duration-150 ease-out", open && "rotate-90")} /> : <span className="w-4 shrink-0" />}
+      {!picked && (isFolder ? <IconChevronRight size={16} className={cx("shrink-0 huet-text-60 transition-transform duration-150 ease-out", open && "rotate-90")} /> : <span className="w-4 shrink-0" />)}
       {node.t === "folder" ? <IconFolder size={18} stroke={1.6} className="shrink-0 huet-text-60" />
         : node.t === "drop" ? <Mark root={node.root} className="size-[18px]" />
         : node.t === "hidden" ? <IconEyeOff size={18} stroke={1.6} className="shrink-0 huet-text-50" />
@@ -80,7 +80,7 @@ function Row({ node, path, depth, open: startOpen, ...rest }: Omit<TreeProps, "n
             <input type="checkbox" checked={!!under} ref={(el) => { if (el) el.indeterminate = !!some; }} onChange={toggle} className="size-4 shrink-0 accent-huet-blue" />
             {body}
           </label>
-          {isFolder && <button type="button" className="press grid size-9 place-items-center rounded-md" aria-label={open ? `Close ${name}` : `Open ${name}`} aria-expanded={open} onClick={() => setOpen(!open)}><IconChevronRight size={16} className={cx(open && "rotate-90")} /></button>}
+          {isFolder && <button type="button" className="press grid size-9 shrink-0 place-items-center rounded-md huet-text-60" aria-label={open ? `Close ${name}` : `Open ${name}`} aria-expanded={open} onClick={() => setOpen(!open)}><IconChevronRight size={16} className={cx("transition-transform duration-150 ease-out", open && "rotate-90")} /></button>}
         </div>
       ) : isFolder ? (
         <button type="button" className={cx(row, "hover:huet-bg-5")} style={pad} aria-expanded={open} onClick={() => setOpen(!open)}>{body}</button>

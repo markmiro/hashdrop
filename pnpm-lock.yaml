@@ -21,6 +21,9 @@ importers:
       '@hashdrop/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@hashdrop/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@hashdrop/core':
         specifier: workspace:*
         version: link:../../packages/core

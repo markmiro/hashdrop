@@ -4,6 +4,7 @@ import { IconSettings } from "@tabler/icons-react";
 import type { Package } from "@hashdrop/core";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { loadPackage, storageError, useDrop, useDrops } from "./lib/drops.ts";
+import { network } from "./lib/network.ts";
 import { href, useRoute } from "./lib/router.ts";
 import { useStore } from "./lib/store.ts";
 import { Check } from "./pages/Check.tsx";
@@ -15,9 +16,13 @@ import { cx, LinkButton, Notice, Tip, Toasts } from "./ui/kit.tsx";
 
 const Settings = lazy(() => import("./pages/Settings.tsx").then((m) => ({ default: m.Settings })));
 const Paper = lazy(() => import("./pages/Paper.tsx").then((m) => ({ default: m.Paper })));
+const predict = () => import("./pages/Predict.tsx");
+const Predict = lazy(() => predict().then((m) => ({ default: m.Predict })));
+const RecordPage = lazy(() => predict().then((m) => ({ default: m.RecordPage })));
+const PredictionPage = lazy(() => predict().then((m) => ({ default: m.PredictionPage })));
 const Tests = __TEST_PAGES__ ? lazy(() => import("./test/index.tsx").then((m) => ({ default: m.Tests }))) : null;
 
-const NAV = [["", "New drop"], ["drops", "Your drops"], ["check", "Check"]] as const;
+const NAV: [to: string, label: string, short: string][] = [["", "New drop", "New"], ...(network ? [["predict", "Predict", "Predict"] as [string, string, string]] : []), ["drops", "Your drops", "Drops"], ["check", "Check", "Check"]];
 
 /** Someone else's drop that you kept. */
 function Kept({ root }: { root: string }) {
@@ -42,6 +47,9 @@ function page(route: string): ReactNode {
     case "d": return <View key={route} from="link" value={route.slice(2)} />;
     case "ipfs": return <View key={route} from="ipfs" value={second} />;
     case "view": return <View from="file" value="" />;
+    case "predict": return <Predict />;
+    case "record": return <RecordPage key={second} address={second} />;
+    case "p": return <PredictionPage key={route} chainId={second} id={third} />;
     case "settings": return <Settings />;
     case "test": if (Tests) return <Tests name={second} />;
   }
@@ -52,7 +60,7 @@ export function App() {
   const route = useRoute();
   const top = route.split("/")[0]!;
   const problem = useStore(storageError);
-  const here = top === "new" ? "" : top === "drop" || top === "kept" || top === "paper" ? "drops" : top === "d" || top === "ipfs" || top === "view" ? "check" : top;
+  const here = top === "new" ? "" : top === "drop" || top === "kept" || top === "paper" ? "drops" : top === "d" || top === "ipfs" || top === "view" ? "check" : top === "p" || top === "record" ? "predict" : top;
   useEffect(() => { scrollTo(0, 0); }, [route]);
   if (top === "test") return <Tooltip.Provider delay={400}><Suspense>{page(route)}</Suspense><Toasts /></Tooltip.Provider>;
 
@@ -66,8 +74,8 @@ export function App() {
             <span className="hidden sm:inline">HashDrop</span>
           </a>
           <nav aria-label="Main" className="flex items-center gap-0.5">
-            {NAV.map(([to, label]) => (
-              <a key={to} href={href(to)} aria-current={here === to ? "page" : undefined} className={cx("press grid h-9 place-items-center rounded-md px-2.5 text-[15px] whitespace-nowrap sm:px-3", here === to ? "font-medium huet-bg-10" : "huet-text-70 hover:huet-text-100")}>{label}</a>
+            {NAV.map(([to, label, short]) => (
+              <a key={to} href={href(to)} aria-current={here === to ? "page" : undefined} className={cx("press grid h-9 place-items-center rounded-md px-2.5 text-[15px] whitespace-nowrap sm:px-3", here === to ? "font-medium huet-bg-10" : "huet-text-70 hover:huet-text-100")}><span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span></a>
             ))}
             <Tip label="Settings"><a href={href("settings")} aria-label="Settings" aria-current={here === "settings" ? "page" : undefined} className={cx("press grid size-9 place-items-center rounded-md", here === "settings" ? "huet-bg-10" : "huet-text-70 hover:huet-text-100")}><IconSettings size={19} stroke={1.7} /></a></Tip>
           </nav>
