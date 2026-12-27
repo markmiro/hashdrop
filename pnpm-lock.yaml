@@ -21,6 +21,9 @@ importers:
       '@hashdrop/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@hashdrop/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@hashdrop/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -46,6 +49,9 @@ importers:
         specifier: ^2.58.0
         version: 2.58.15(typescript@7.1.2)(zod@3.25.76)
     devDependencies:
+      '@hashdrop/release':
+        specifier: workspace:*
+        version: link:../../scripts/release
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -64,6 +70,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.1.2
         version: 6.4.0(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      kubo:
+        specifier: 0.43.2
+        version: 0.43.2
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5

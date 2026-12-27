@@ -8,11 +8,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run --dir src",
+    "e2e:updates": "playwright test -c e2e/updates.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@hashdrop/brand": "workspace:*",
+    "@hashdrop/contracts": "workspace:*",
     "@hashdrop/core": "workspace:*",
     "@tabler/icons-react": "^3.62.0",
     "huet": "github:markmiro/huet#dist",
@@ -23,12 +25,14 @@
     "viem": "^2.58.0"
   },
   "devDependencies": {
+    "@hashdrop/release": "workspace:*",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "kubo": "0.43.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
