@@ -6,7 +6,7 @@ const themes = [["light", "sun", "Light"], ["system", "system", "System"], ["dar
 <div role="group" aria-label="Theme" class="hidden rounded-full border border-huet-20 p-0.5 in-[.js]:inline-flex">
   {themes.map(([id, icon, label]) => (
     <button type="button" data-theme-set={id} aria-pressed="false" aria-label={label} title={label}
-      class="grid size-8 place-items-center rounded-full text-huet-70 transition-colors duration-100 hover:text-huet-100 aria-pressed:bg-huet-10 aria-pressed:text-huet-100">
+      class="grid size-8 place-items-center rounded-full text-huet-70 transition-colors duration-100 hover:text-huet-100 aria-pressed:text-huet-100">
       <Icon name={icon} class="size-4" />
     </button>
   ))}

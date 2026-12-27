@@ -22,8 +22,9 @@ const limits = [
     <h1 class="max-w-[17em] text-[2.125rem] leading-[1.12] tracking-[-0.025em] md:text-[3.25rem]">Prove you had a document on a date, without showing it</h1>
     <p class="mt-5 max-w-[36rem] text-lg leading-relaxed">HashDrop puts a fingerprint of your document on public record. When you’re ready, show the document. Anyone can check that it’s the same one, and when it existed.</p>
     <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <a class="ink button" href={to("download/")}>Download</a>
-      <a class="link py-2" href={to("docs/")}>How to use it</a>
+      {release.cid
+        ? <><a class="ink button" href={to("download/")}>Download</a><a class="link py-2" href={to("docs/")}>How to use it</a></>
+        : <><a class="ink button" href={to("docs/make-a-drop/")}>How to use it</a><span class="text-huet-70">Not released yet</span></>}
     </div>
   </div>
 

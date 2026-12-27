@@ -18,7 +18,7 @@ function surface(selector: string, light: number, dark: number) {
 export const themeStyles = [
   `:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}`,
   surface(":root", 1, 0),
-  surface(".desk", 0.95, 0.05),
+  surface(".desk,[data-theme-set][aria-pressed=true]", 0.95, 0.05),
   surface(".sheet", 1, 0.12),
   surface(".ink", 0, 1),
 ].join("");

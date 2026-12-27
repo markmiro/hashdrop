@@ -12,7 +12,7 @@ const hide = (n: Node): Node => ({ t: "hidden", hash: rootOf(n) });
 if (all.t !== "folder" || all.children[1]?.t !== "folder") throw new Error("The example changed shape");
 const [inventory, photos, lease] = all.children as [Node, Extract<Node, { t: "folder" }>, Node];
 const shown: Node = { ...all, children: [hide(inventory), { ...photos, children: [hide(photos.children[0]!), photos.children[1]!] }, hide(lease)] };
-const sides = [["What you have", all], ["What they get when you show hallway.jpg", shown]] as const;
+const sides = [["What you have", all], ["What they get", shown]] as const;
 ---
 <div class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
   {sides.map(([title, node]) => (

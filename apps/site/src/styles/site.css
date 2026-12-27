@@ -51,11 +51,12 @@
 }
 
 /* Documentation and legal pages, written in Markdown. */
+@layer components {
 .prose {
   > * + * { margin-top: 1.1em; }
-  h2 { margin-top: 2.2em; font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.01em; }
-  h3 { margin-top: 1.8em; font-size: 1.0625rem; }
-  h2 + *, h3 + * { margin-top: 0.6em; }
+  > h2 { margin-top: 2.2em; font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.01em; }
+  > h3 { margin-top: 1.8em; font-size: 1.0625rem; }
+  > h2 + *, > h3 + * { margin-top: 0.6em; }
   a:not([class]) { @apply link; }
   ul, ol { padding-left: 1.4em; }
   ul { list-style: disc; }
@@ -68,6 +69,7 @@
   th { text-align: left; color: var(--huet-100); font-weight: 600; }
   th, td { padding: 0.65rem 1.25rem 0.65rem 0; vertical-align: top; border-bottom: 1px solid var(--huet-10); }
   th:last-child, td:last-child { padding-right: 0; }
+}
 }
 
 @utility wrap {

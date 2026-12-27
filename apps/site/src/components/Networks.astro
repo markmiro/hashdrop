@@ -4,13 +4,18 @@ const rows = [
   ["Block explorers", "blockstream.info, mempool.space", "When a Bitcoin date is checked", "Which block you’re asking about"],
   ["drand", "The group that opens time locks", "When you open something timed", "Which moment’s key you’re asking for"],
   ["IPFS gateways", "Public servers that fetch files from IPFS", "When you open the app or a drop from IPFS", "The address of what you’re opening. They can read the file too"],
-  ["Base, an Ethereum network", "Through an RPC server, and your wallet", "Predictions, certificates, and drops recorded there", "Your wallet address and what you sent. All of it is public for good"],
+  ["Base, an Ethereum network", "Through an RPC server, and your wallet", "When you make predictions or certificates, or record drops there", "Your wallet address and what you sent. All of it is public for good"],
   ["Update sources", "Base, IPFS and GitHub", "When the app looks for a new version", "That someone at your IP address uses HashDrop"],
 ];
 ---
-<div class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0" tabindex="0" role="region" aria-label="What each network sees">
-  <table class="min-w-[36rem]">
-    <thead><tr><th scope="col">Who</th><th scope="col">When</th><th scope="col">What they see</th></tr></thead>
-    <tbody>{rows.map(([who, detail, when, sees]) => <tr><td><b>{who}</b><br />{detail}</td><td>{when}</td><td>{sees}</td></tr>)}</tbody>
-  </table>
-</div>
+{/* On a phone each row becomes a short block, so nothing hides off to the side. */}
+<table class="max-md:block">
+  <thead class="max-md:sr-only"><tr><th scope="col" class="w-2/5">Who</th><th scope="col">When</th><th scope="col">What they see</th></tr></thead>
+  <tbody class="max-md:block">{rows.map(([who, detail, when, sees]) => (
+    <tr class="border-huet-10 max-md:block max-md:border-b max-md:py-4 max-md:[&>td]:block max-md:[&>td]:border-0 max-md:[&>td]:p-0">
+      <td><b>{who}</b><br />{detail}</td>
+      <td class="max-md:mt-1.5">{when}</td>
+      <td><span class="text-huet-70 md:hidden" aria-hidden="true">They see: </span>{sees}</td>
+    </tr>
+  ))}</tbody>
+</table>

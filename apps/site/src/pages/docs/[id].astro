@@ -13,7 +13,7 @@ const { doc, next } = Astro.props;
 const { Content } = await render(doc);
 ---
 <Base title={doc.data.title} description={doc.data.description}>
-  <div class="wrap grid gap-x-14 pt-4 md:grid-cols-[13rem_minmax(0,42rem)] md:pt-10">
+  <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-x-14 pt-4 md:grid-cols-[13rem_minmax(0,42rem)] md:pt-10">
     <aside>
       <nav aria-label="Docs" class="sticky top-8 hidden md:block"><DocsNav current={doc.id} /></nav>
       <details class="desk group mb-8 rounded-md md:hidden">
@@ -21,7 +21,7 @@ const { Content } = await render(doc);
         <nav aria-label="Docs" class="px-4 pb-3"><DocsNav current={doc.id} /></nav>
       </details>
     </aside>
-    <article>
+    <article class="min-w-0">
       <h1 class="text-[2.125rem] leading-tight tracking-[-0.02em]">{doc.data.title}</h1>
       <div class="prose mt-5"><Content components={{ pre: Code, Ui }} /></div>
       {next && <p class="mt-14">Next: <a class="link font-semibold text-huet-100" href={link(Astro.url.pathname, `docs/${next.id}/`)}>{next.data.title}</a></p>}
