@@ -121,7 +121,7 @@ export function New({ after }: { after?: string | undefined }) {
               value={d.title}
               onChange={(e) => set({ title: e.target.value })}
               placeholder={autoTitle(d.items) || "Title"}
-              className="min-w-0 grow bg-transparent text-lg font-medium outline-none placeholder:huet-text-50"
+              className="min-w-0 grow truncate bg-transparent text-lg font-medium outline-none placeholder:huet-text-50"
             />
             {n > 0 && !single && <span className="shrink-0 text-sm huet-text-60 tabular-nums">{plural(n, "document")}, {formatSize(totalSize(d.items))}</span>}
           </div>
@@ -275,7 +275,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
       </div>
       {item.t === "note" && open && (
         <textarea aria-label={`Text of ${item.name}`} value={item.text} placeholder="Write something" onChange={(e) => updateItem(item.id, (i) => ({ ...i, text: e.target.value }) as Item)}
-          className="mb-2 block min-h-20 w-full resize-none bg-transparent py-1 pr-3 text-base leading-6 outline-none [field-sizing:content] placeholder:huet-text-50" style={{ paddingInlineStart: indent(depth, 34) }} />
+          className="mb-1 block min-h-8 w-full resize-none bg-transparent py-1 pr-3 text-base leading-6 outline-none [field-sizing:content] placeholder:huet-text-50" style={{ paddingInlineStart: indent(depth, 34) }} />
       )}
       {item.t === "folder" && open && (
         <ul>

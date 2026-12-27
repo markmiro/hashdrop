@@ -11,8 +11,11 @@ export default defineConfig({
   outputDir: "node_modules/.e2e",
   use: { baseURL: `http://127.0.0.1:${port}/`, viewport: { width: 1280, height: 800 }, actionTimeout: 8_000 },
   // The real build, with the test pages left in.
-  webServer: {
+  webServer: [{
     command: `vite build --outDir node_modules/.test-app --emptyOutDir --logLevel error && vite preview --outDir node_modules/.test-app --port ${port} --strictPort --host 127.0.0.1`,
     env: { TEST_PAGES: "1" }, port, reuseExistingServer: false,
-  },
+  }, {
+    // A local Ethereum with example predictions, for the on-chain flows.
+    command: "pnpm --filter @hashdrop/contracts chain", port: 8545, reuseExistingServer: true,
+  }],
 });

@@ -131,7 +131,7 @@ export function Preview({ name, type, load }: { name: string; type: string; load
   }, [load, name, type, text]);
 
   let body: ReactNode;
-  if (state.gone) body = <Empty>This document isn't on this device.</Empty>;
+  if (state.gone) body = <Empty>This document wasn't included, or it's damaged.</Empty>;
   else if (!state.blob) body = <Empty><Spinner className="size-5" /></Empty>;
   else if (state.text !== undefined)
     body = (

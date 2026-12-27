@@ -13,7 +13,7 @@ export function Section({ title, text, children }: { title: string; text?: React
   return (
     <section className="grid gap-x-10 gap-y-4 py-7 first:pt-0 md:grid-cols-[220px_minmax(0,1fr)]">
       <div><h2 className="font-medium">{title}</h2>{text && <p className="mt-1 text-sm huet-text-70">{text}</p>}</div>
-      <div className="grid justify-items-start gap-4">{children}</div>
+      <div className="grid content-start items-start justify-items-start gap-4">{children}</div>
     </section>
   );
 }

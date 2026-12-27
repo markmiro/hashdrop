@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { App } from "./App.tsx";
+import { App, warmUp } from "./App.tsx";
 import { advanceAll, loadDrops, sweepFiles } from "./lib/drops.ts";
 import { startTheme } from "./lib/theme.ts";
 import "./styles.css";
@@ -12,6 +12,7 @@ startTheme();
 void loadDrops().then(() => {
   void advanceAll();
   setTimeout(sweepFiles, 5000);
+  setTimeout(warmUp, 1500);
 });
 addEventListener("online", () => void advanceAll());
 // Keep the documents when the browser is short on space, if it lets us ask.

@@ -49,7 +49,7 @@ export function Paper({ root }: { root: string }) {
             <tbody>
               {rows.map(({ node, path, depth }) => (
                 <tr key={path} className="border-t border-[#ddd] align-top break-inside-avoid">
-                  <td className="w-2/5 py-1.5 pr-4 [overflow-wrap:anywhere]" style={{ paddingLeft: (depth - 1) * 14 }}>{node.name}{node.t === "folder" && "/"}{node.t === "file" && <span className="text-[#556]"> {formatSize(node.size)}</span>}</td>
+                  <td className="w-2/5 py-1.5 pr-4 [overflow-wrap:anywhere]" style={{ paddingLeft: (depth - 1) * 14 }}>{node.name}{node.t === "folder" && "/"}{node.t === "file" && <> <span className="whitespace-nowrap text-[#556]">{formatSize(node.size)}</span></>}</td>
                   <td className="py-1.5 font-mono text-[11px] leading-4 break-all">{node.t === "file" ? node.hash : node.t === "drop" ? `Another drop: ${node.root}` : ""}</td>
                 </tr>
               ))}

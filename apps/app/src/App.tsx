@@ -23,6 +23,9 @@ const PredictionPage = lazy(() => predict().then((m) => ({ default: m.Prediction
 const Tests = __TEST_PAGES__ ? lazy(() => import("./test/index.tsx").then((m) => ({ default: m.Tests }))) : null;
 const Bare = __TEST_PAGES__ ? lazy(() => import("./test/cases.tsx").then((m) => ({ default: m.Bare }))) : null;
 
+/** Fetch the other pages once this one is idle, so opening them doesn't wait. */
+export const warmUp = () => (window.requestIdleCallback ?? setTimeout)(() => { if (network) void predict(); void import("./pages/Settings.tsx"); });
+
 const NAV: [to: string, label: string, short: string][] = [["", "New drop", "New"], ...(network ? [["predict", "Predict", "Predict"] as [string, string, string]] : []), ["drops", "Your drops", "Drops"], ["check", "Check", "Check"]];
 
 /** Someone else's drop that you kept. */

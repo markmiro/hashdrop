@@ -1,7 +1,7 @@
 import type { Contents } from "@hashdrop/core";
 import { IconAlertTriangle, IconCircleCheck, IconClock, IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { formatDay, formatTime } from "../lib/format.ts";
+import { formatDay, formatTime, plural } from "../lib/format.ts";
 import { cx, Spinner } from "./kit.tsx";
 
 /** What we know about when a drop was recorded, whichever chain says so. */
@@ -23,6 +23,8 @@ export function say(contents: Contents, when: When, o: { own?: boolean; predicti
   if (when.s === "failed") return { tone: "bad", icon: bad, title: "The date can't be trusted", text: `${when.reason}.` };
 
   const sealed = contents.status === "sealed";
+  const gone = contents.status === "match" && !o.own ? contents.missing.length : 0;
+  const missing = gone ? ` ${gone === 1 ? "One document is" : `${plural(gone, "document")} are`} listed but not included, or damaged on the way. Ask the sender for the file.` : "";
   if (when.s === "confirmed") {
     const day = formatDay(when.time);
     if (sealed)
@@ -31,9 +33,9 @@ export function say(contents: Contents, when: When, o: { own?: boolean; predicti
         title: o.lockedUntil ? `Locked until ${formatDay(o.lockedUntil)}` : `Recorded by ${day}`,
         text: o.lockedUntil ? `Recorded by ${day}. Nobody can read it before it opens at ${formatTime(o.lockedUntil)}.` : "The author hasn't shown what's inside. When they do, you can check it against this fingerprint.",
       };
-    return { tone: "good", icon: good, title: `${what} existed by ${day}`, text: `${o.prediction ? "It matches" : "They match"} the fingerprint recorded ${formatTime(when.time)}, so nothing has changed since.` };
+    return { tone: "good", icon: good, title: `${what} existed by ${day}`, text: `${o.prediction ? "It matches" : "They match"} the fingerprint recorded ${formatTime(when.time)}, so nothing has changed since.${missing}` };
   }
-  const match = sealed ? "" : `${o.prediction ? "The text matches" : "The documents match"} the fingerprint. `;
+  const match = sealed ? "" : `${o.prediction ? "The text matches" : "The documents match"} the fingerprint.${missing} `;
   if (when.s === "waiting")
     return {
       tone: "wait", icon: clock, title: "Waiting for Bitcoin",
