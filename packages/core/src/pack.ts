@@ -91,3 +91,20 @@ function* hashes(node: Node): Generator<Hex> {
 export const fileHashes = (tree: Node): Hex[] => [...new Set(hashes(tree))];
 
 export const dropFileName = (title: string, root: Hex) => `${clean(title).slice(0, 60)}-${root.slice(0, 8)}.hashdrop.zip`;
+
+/** Several drop files in one. Owner's copies, secrets included. */
+export const packBackup = (drops: { title: string; pkg: Package }[]) =>
+  zipSync(Object.fromEntries(drops.map(({ title, pkg }) => [`drops/${dropFileName(title, pkg.receipt.root)}`, [packZip(pkg), { level: 0 as const }]])));
+
+/** The drops in a file: one if it's a drop, all of them if it's a backup, none if it's something else. */
+export function readDropFile(bytes: Uint8Array): Package[] {
+  let names: string[] = [];
+  try {
+    unzipSync(bytes, { filter: (f) => (names.push(f.name), false) });
+  } catch {
+    return [];
+  }
+  if (names.includes("receipt.json")) return [unpackZip(bytes)];
+  if (!names.some((n) => n.endsWith(".hashdrop.zip"))) return [];
+  return Object.values(unzipSync(bytes, { filter: (f) => f.name.endsWith(".hashdrop.zip") && f.originalSize <= MAX_UNPACKED })).map(unpackZip);
+}
