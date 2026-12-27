@@ -226,10 +226,10 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
     <BaseDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <BaseDialog.Portal container={layer}>
         <BaseDialog.Backdrop className="fixed inset-0 z-40 huet-scrim/50 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <BaseDialog.Popup className={cx("fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl huet-bg-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl transition-[opacity,translate,scale] duration-200 ease-out data-ending-style:translate-y-4 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:opacity-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 sm:data-ending-style:-translate-y-1/2 sm:data-ending-style:scale-[0.98] sm:data-starting-style:-translate-y-1/2 sm:data-starting-style:scale-[0.98]", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <BaseDialog.Title className="text-lg font-semibold">{title}</BaseDialog.Title>
-            <BaseDialog.Close className="press -mr-1.5 grid size-9 place-items-center rounded-md huet-text-70 hover:huet-bg-10 hover:huet-text-100" aria-label="Close"><IconX size={18} /></BaseDialog.Close>
+        <BaseDialog.Popup className={cx("fixed inset-x-0 bottom-0 z-40 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl border huet-bg-0 huet-border-10 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl transition-[opacity,translate,scale] duration-200 ease-out data-ending-style:translate-y-4 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:opacity-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 sm:data-ending-style:-translate-y-1/2 sm:data-ending-style:scale-[0.98] sm:data-starting-style:-translate-y-1/2 sm:data-starting-style:scale-[0.98]", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+          <div className="mb-4 flex items-start justify-between gap-4">
+            <BaseDialog.Title className="min-w-0 pt-1 text-lg font-semibold [overflow-wrap:anywhere]">{title}</BaseDialog.Title>
+            <BaseDialog.Close className="press -mr-1.5 grid size-9 shrink-0 place-items-center rounded-md huet-text-70 hover:huet-bg-10 hover:huet-text-100" aria-label="Close"><IconX size={18} /></BaseDialog.Close>
           </div>
           {children}
         </BaseDialog.Popup>

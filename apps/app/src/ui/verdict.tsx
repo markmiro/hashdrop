@@ -7,6 +7,7 @@ import { cx, Spinner } from "./kit.tsx";
 /** What we know about when a drop was recorded, whichever chain says so. */
 export type When =
   | { s: "checking" }
+  | { s: "recording" }
   | { s: "confirmed"; time: Date }
   | { s: "waiting" }
   | { s: "none" }
@@ -41,6 +42,7 @@ export function say(contents: Contents, when: When, o: { own?: boolean; predicti
       tone: "wait", icon: clock, title: "Waiting for Bitcoin",
       text: o.own ? "The fingerprint is sent. Bitcoin usually confirms it within a few hours, and then the date is proven. You can close this page." : `${match}The date isn't proven yet. Bitcoin usually confirms it within a few hours, so check again later.`,
     };
+  if (when.s === "recording") return { tone: "wait", icon: <Spinner className="size-5" />, title: "Recording the fingerprint", text: "Sending it to the timestamp servers. Your documents stay here." };
   if (when.s === "checking") return { tone: "wait", icon: <Spinner className="size-5" />, title: "Checking the date", text: match || "Looking up the record." };
   if (when.s === "unreachable") return { tone: "wait", icon: clock, title: "Couldn't check the date", text: `${match}The date needs a connection to check. Try again when you're online.` };
   return { tone: "wait", icon: clock, title: o.own ? "Not recorded yet" : "No proven date", text: o.own ? "The fingerprint hasn't reached the timestamp servers yet." : `${match}Nothing here proves when this was made.` };

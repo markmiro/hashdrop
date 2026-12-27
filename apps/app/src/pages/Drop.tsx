@@ -31,7 +31,7 @@ export function useWhen(d: Saved): When {
   const p = proofState(d);
   if (p.s === "confirmed") return { s: "confirmed", time: p.time };
   if (p.s === "ready") return busy === "busy" ? { s: "checking" } : busy ? { s: "failed", reason: busy } : { s: "unreachable" };
-  if (p.s === "none" && busy === "busy") return { s: "checking" };
+  if (p.s === "none" && busy === "busy") return { s: "recording" };
   return { s: p.s };
 }
 
@@ -79,7 +79,7 @@ function Own({ d }: { d: Saved }) {
                 {!receipt.prediction && <MenuItem onClick={() => go(`new/after/${d.root}`)}><IconVersions size={17} stroke={1.6} />Make a new version</MenuItem>}
                 <MenuItem onClick={() => go(`paper/${d.root}`)}><IconPrinter size={17} stroke={1.6} />Print a record</MenuItem>
                 {opens && opens.getTime() > Date.now() && <MenuItem onClick={() => saveFile(calendar(d, opens), "hashdrop-opens.ics", "text/calendar")}><IconCalendarPlus size={17} stroke={1.6} />Add opening date to calendar</MenuItem>}
-                <MenuItem className="data-highlighted:huet-bg-red-10" onClick={() => void remove()}><IconTrash size={17} stroke={1.6} />Remove from this device</MenuItem>
+                <MenuItem onClick={() => void remove()}><IconTrash size={17} stroke={1.6} />Remove from this device</MenuItem>
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>

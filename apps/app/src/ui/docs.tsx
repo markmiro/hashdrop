@@ -135,7 +135,7 @@ export function Preview({ name, type, load }: { name: string; type: string; load
   else if (!state.blob) body = <Empty><Spinner className="size-5" /></Empty>;
   else if (state.text !== undefined)
     body = (
-      <div className="px-5 py-4">
+      <div className="px-4 py-3.5">
         <pre className={cx("[overflow-wrap:anywhere] whitespace-pre-wrap", type === "text/plain" ? "font-sans text-[15px] leading-6" : "font-mono text-[13px] leading-5")}>{state.text}</pre>
         {state.cut && <p className="mt-3 text-sm huet-text-60">Only the beginning is shown.</p>}
       </div>

@@ -1,5 +1,5 @@
 /** What people do with drops, start to finish. Offline: the timestamp servers are unreachable here. */
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./base.ts";
 
 test.beforeEach(async ({ context }) => {
   await context.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
@@ -133,6 +133,25 @@ test("a new version carries the old one's fingerprint", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Previous version/ })).toBeVisible();
   await page.goto(first);
   await expect(page.getByText(/came after this drop/)).toBeVisible();
+});
+
+test("menus and dialogs are solid and close with Escape", async ({ page }) => {
+  await write(page, "Solid");
+  for (const look of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: look });
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate((e) => getComputedStyle(e).backgroundColor)).toMatch(/^rgb\(/);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+  }
+  await page.goto("#/");
+  await page.getByRole("button", { name: "Add a drop" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Add a drop" })).toBeFocused();
 });
 
 test("remove and undo", async ({ page }) => {

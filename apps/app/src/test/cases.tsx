@@ -193,7 +193,7 @@ function Verdicts() {
   const match = { status: "match", hidden: 0 } as never, sealed = { status: "sealed" } as never, wrong = { status: "mismatch" } as never;
   const list = [
     say(match, { s: "confirmed", time: at }), say(match, { s: "confirmed", time: at }, { prediction: true }), say(sealed, { s: "confirmed", time: at }), say(sealed, { s: "confirmed", time: at }, { lockedUntil: later }),
-    say(match, { s: "checking" }), say(match, { s: "waiting" }), say(match, { s: "waiting" }, { own: true }), say(match, { s: "none" }), say(match, { s: "none" }, { own: true }), say(match, { s: "unreachable" }),
+    say(match, { s: "checking" }), say(match, { s: "recording" }, { own: true }), say(match, { s: "waiting" }), say(match, { s: "waiting" }, { own: true }), say(match, { s: "none" }), say(match, { s: "none" }, { own: true }), say(match, { s: "unreachable" }),
     say(match, { s: "failed", reason: "The Bitcoin block it points to doesn't hold this fingerprint" }), say(wrong, { s: "confirmed", time: at }),
   ];
   return <div className="grid max-w-3xl gap-3">{list.map((s, i) => <Verdict key={i} said={s} />)}</div>;

@@ -1,7 +1,7 @@
 import { createDrop, MAX_CARRIED } from "@hashdrop/core";
 import { Menu } from "@base-ui/react/menu";
 import { IconCalendarTime, IconDots, IconFilePlus, IconFolder, IconFolderPlus, IconLink, IconLock, IconNotes, IconWorld } from "@tabler/icons-react";
-import { type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type DragEvent, memo, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { add, autoTitle, countFiles, type Draft, draft, dropItem, emptyDraft, folder, fromPicked, hasContent, hashItems, isBlank, type Item, note, totalSize, updateItem } from "../lib/draft.ts";
 import { advance, drops, LEVELS, saveDrop, useDrops } from "../lib/drops.ts";
 import { fromFolderInput, fromTransfer } from "../lib/files.ts";
@@ -34,6 +34,7 @@ export function New({ after }: { after?: string | undefined }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [over, setOver] = useState(false);
   const [embedding, setEmbedding] = useState<{ into?: number } | null>(null);
+  const embedInto = useCallback((into: number) => setEmbedding({ into }), []);
   const formRef = useRef<HTMLFormElement>(null);
   const set = (p: Partial<Draft>) => draft.set((x) => ({ ...x, ...p }));
   const tried = Object.keys(errors).length > 0;
@@ -137,7 +138,7 @@ export function New({ after }: { after?: string | undefined }) {
             />
           ) : (
             <ul className="px-2 py-1.5">
-              {d.items.map((i, k) => <ItemRow key={i.id} item={i} depth={0} first={k === 0} onEmbed={(into) => setEmbedding({ into })} />)}
+              {d.items.map((i, k) => <ItemRow key={i.id} item={i} depth={0} first={k === 0} onEmbed={embedInto} />)}
               {!d.items.length && <li className="grid min-h-32 place-items-center text-sm huet-text-60" tabIndex={-1} data-first>Nothing here yet</li>}
             </ul>
           )}
@@ -209,7 +210,8 @@ function AddButtons({ onEmbed, withNote }: { onEmbed: () => void; withNote: bool
   );
 }
 
-function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; first?: boolean; onEmbed: (into: number) => void }) {
+/** Only the rows that changed draw again, so typing stays quick in a drop with hundreds of documents. */
+const ItemRow = memo(function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; first?: boolean; onEmbed: (into: number) => void }) {
   const [renaming, setRenaming] = useState(false);
   const [open, setOpen] = useState(true);
   const [over, setOver] = useState(false);
@@ -265,7 +267,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
                       <MenuItem onClick={() => { add([folder()], item.id); setOpen(true); }}>New folder here</MenuItem>
                       <MenuItem onClick={() => onEmbed(item.id)}>Add a drop here</MenuItem>
                     </>}
-                    <MenuItem className="data-highlighted:huet-bg-red-10" onClick={remove}>Remove</MenuItem>
+                    <MenuItem onClick={remove}>Remove</MenuItem>
                   </Menu.Popup>
                 </Menu.Positioner>
               </Menu.Portal>
@@ -285,7 +287,7 @@ function ItemRow({ item, depth, first, onEmbed }: { item: Item; depth: number; f
       )}
     </li>
   );
-}
+});
 function EmbedDialog({ open, onClose, into }: { open: boolean; onClose: () => void; into?: number | undefined }) {
   const list = [...(useDrops()?.values() ?? [])];
   return (

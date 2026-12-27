@@ -1,5 +1,5 @@
 /** Predictions and certificates against a local Ethereum with its public test accounts. */
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./base.ts";
 
 test.describe.configure({ mode: "serial" });
 test("predict, certify, sell, and buy from another account", async ({ page }) => {
