@@ -115,7 +115,7 @@ export function New({ after }: { after?: string | undefined }) {
         <h1 className="text-2xl font-semibold tracking-tight">Prove you had something today</h1>
         <p className="mb-2 max-w-prose huet-text-70">HashDrop takes a fingerprint of your documents and records it in the Bitcoin blockchain. Later you can show them, and anyone can check they haven't changed since.</p>
 
-        <div className={cx("overflow-hidden rounded-xl border transition-colors duration-150", over ? "huet-border-blue-100" : shown.items ? "huet-border-red-100" : "huet-border-30")}>
+        <div className={cx("overflow-hidden rounded-xl border", over ? "huet-border-blue-100" : shown.items ? "huet-border-red-100" : "huet-border-30")}>
           <div className="flex items-baseline gap-3 px-4 pt-3.5 pb-1">
             <input
               aria-label="Title"
