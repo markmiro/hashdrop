@@ -1,10 +1,18 @@
 node_modules
-.vscode
-.DS_Store
+dist
+dist-single
+.astro
 .env
-
-#Hardhat files
-cache
-artifacts
-artifacts-ovm
-cache-ovm
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.tsbuildinfo
+test-results
+playwright-report
+.release-key.json
+packages/contracts/artifacts
+packages/contracts/cache
+packages/contracts/ignition/deployments/chain-31337
+.vite
+/release

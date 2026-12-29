@@ -1,0 +1,52 @@
+---
+import { document, root } from "../lib/example.ts";
+import Hash from "./Hash.astro";
+import Icon from "./Icon.astro";
+import Mark from "./Mark.astro";
+import Sheet from "./Sheet.astro";
+---
+{/* One document through time. The first two parts happen on the same day, so they share a date. */}
+<div class="desk border-y border-huet-10 py-10 md:py-14">
+  <div class="wrap">
+    <div class="grid gap-y-12 md:grid-cols-[2fr_1fr] md:gap-x-10 lg:gap-x-14">
+      <section class="arrive">
+        <h2 class="when">3 March</h2>
+        <div class="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:gap-x-14">
+          <div>
+            <h3 class="mb-4 text-lg">You make a drop</h3>
+            <Sheet {...document} />
+            <p class="mt-4 text-[0.9375rem] text-huet-70">The document stays on your device.</p>
+          </div>
+          <div>
+            <h3 class="mb-4 text-lg">Its fingerprint goes on record</h3>
+            <div class="flex items-center gap-5 sm:block lg:flex">
+              <Mark root={root} class="size-26 shrink-0 text-huet-100 sm:mb-4 lg:mb-0" />
+              <Hash value={root} />
+            </div>
+            <p class="mt-4 text-[0.9375rem] text-huet-70">This is all anyone else can see. It doesn’t give the document away.</p>
+          </div>
+        </div>
+      </section>
+      <section class="arrive">
+        <h2 class="when">9 September</h2>
+        <h3 class="mb-4 text-lg">You show the document</h3>
+        <Sheet {...document} />
+        <div class="mt-4 flex items-center gap-4">
+          <Mark root={root} class="size-14 shrink-0 text-huet-100" />
+          <p class="text-[0.9375rem]">
+            <span class="flex items-center gap-1.5 font-semibold text-huet-100"><Icon name="check" class="-ml-0.5 size-5 text-huet-green" />Same fingerprint</span>
+            So it existed by 3 March.
+          </p>
+        </div>
+      </section>
+    </div>
+    <p class="mt-10 text-sm text-huet-70">The fingerprint is worked out from this exact text. The dates are an example.</p>
+  </div>
+</div>
+
+<style>
+  /* A stretch of the timeline: a date, and a line across everything that happened on it. */
+  .when { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.75rem; font-size: 1rem; font-weight: 550; }
+  .when::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--huet-100); }
+  .when::after { content: ""; flex: 1; height: 1px; background: var(--huet-30); }
+</style>

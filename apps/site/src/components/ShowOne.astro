@@ -1,0 +1,25 @@
+---
+import { build, type Node, root as hingeRoot, rootOf } from "../lib/example.ts";
+import Mark from "./Mark.astro";
+import Tree from "./Tree.astro";
+
+const all = build({ name: "Moving out", children: [
+  { name: "inventory.txt", text: "Two beds, one table, four chairs." },
+  { name: "photos", children: [{ name: "kitchen.jpg", text: "kitchen" }, { name: "hallway.jpg", text: "hallway" }] },
+  { name: "Lease", root: hingeRoot },
+] });
+const hide = (n: Node): Node => ({ t: "hidden", hash: rootOf(n) });
+if (all.t !== "folder" || all.children[1]?.t !== "folder") throw new Error("The example changed shape");
+const [inventory, photos, lease] = all.children as [Node, Extract<Node, { t: "folder" }>, Node];
+const shown: Node = { ...all, children: [hide(inventory), { ...photos, children: [hide(photos.children[0]!), photos.children[1]!] }, hide(lease)] };
+const sides = [["What you have", all], ["What they get", shown]] as const;
+---
+<div class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+  {sides.map(([title, node]) => (
+    <figure class="flex flex-col">
+      <figcaption class="mb-2 font-semibold text-huet-100">{title}</figcaption>
+      <Tree node={node} />
+      <p class="mt-4 flex items-center gap-3 text-[0.9375rem]"><Mark root={rootOf(node)} class="size-12 shrink-0 text-huet-100" /><code>{rootOf(node).slice(0, 16)}…</code></p>
+    </figure>
+  ))}
+</div>

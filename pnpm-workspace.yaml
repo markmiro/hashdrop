@@ -1,0 +1,16 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+  - "scripts/release"
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - kubo
+# drand-client imports @noble/hashes v1 without declaring it, and declares
+# @babel/traverse without using it.
+packageExtensions:
+  drand-client@1.2.5:
+    dependencies:
+      "@noble/hashes": ^1.8.0
+overrides:
+  drand-client@1.2.5>@babel/traverse: "-"

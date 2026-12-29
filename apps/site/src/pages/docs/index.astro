@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+import { docs } from "../../lib/docs.ts";
+import { link } from "../../lib/links.ts";
+---
+<Base title="Docs" description="How to use HashDrop, and how to check a drop without it.">
+  <div class="wrap pt-10">
+    <h1 class="text-[2.125rem] leading-tight tracking-[-0.02em]">Docs</h1>
+    <ul class="mt-7 grid gap-x-16 gap-y-6 md:grid-cols-2">
+      {docs.map((d) => (
+        <li>
+          <a class="link font-semibold text-huet-100" href={link(Astro.url.pathname, `docs/${d.id}/`)}>{d.data.title}</a>
+          <p>{d.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

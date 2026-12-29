@@ -1,0 +1,6 @@
+---
+import { contractLive } from "../data/status.ts";
+import { link } from "../lib/links.ts";
+---
+{/* Goes away by itself when src/data/status.ts says the contract is deployed. */}
+{!contractLive && <p class="desk rounded-md px-4 py-3 text-[0.9375rem]"><b class="font-semibold text-huet-100">Not live yet.</b> <slot /> The contract isn’t on a public network. You can try it on a <a class="link" href={link(Astro.url.pathname, "docs/run-it-yourself/#predictions-and-certificates")}>test network on your own computer</a>.</p>}

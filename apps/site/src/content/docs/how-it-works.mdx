@@ -1,0 +1,36 @@
+---
+order: 10
+title: How it works
+description: What each public network does, and what it sees.
+---
+import Networks from "../../components/Networks.astro";
+
+There is no HashDrop server. The app is a page that runs on your device and talks directly to public networks. In **Settings** you can choose your own Ethereum server and where IPFS files go. For timestamps it asks several independent servers, and one that answers is enough.
+
+## The fingerprint
+
+The app reads your documents on your device and works out one SHA-256 hash for all of them. [The format](../check-a-drop/#how-the-fingerprint-is-made) is short, and you can check it without HashDrop.
+
+## The date
+
+The fingerprint goes to several timestamp servers that follow the [OpenTimestamps](https://opentimestamps.org/) standard. Each one combines the hashes it receives into a single hash and puts that in a Bitcoin transaction. It’s free, and you don’t need a wallet.
+
+You get back a proof: the steps from your fingerprint to that Bitcoin block. Once you have it, the timestamp servers aren’t needed any more. Changing the date would mean rewriting Bitcoin’s history.
+
+Predictions and certificates use Base, an Ethereum network, because they need rules that a contract can enforce. It confirms in seconds, costs a small fee and needs a wallet.
+
+## The time lock
+
+The locked copy of a timed drop is encrypted with a random key. That key is locked to a future [drand](https://docs.drand.love/about/) number with a method called [timelock encryption](https://docs.drand.love/docs/timelock-encryption/). Before the number is published, there is nothing to unlock it with.
+
+## Who sees what
+
+Like any website, each of these can also see your IP address.
+
+<Networks />
+
+Your documents aren’t sent to any of them, unless you put a drop on IPFS yourself.
+
+## If HashDrop disappears
+
+Your proofs still work. They rest on Bitcoin and on file formats anyone can read, and the [steps without HashDrop](../check-a-drop/#without-hashdrop) don’t need this website or the app. Save a copy of those steps with your important drops.

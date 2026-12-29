@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import { link } from "../lib/links.ts";
+const to = (path: string) => link(Astro.url.pathname, path);
+---
+<Base title="Page not found" description="There is no page at this address.">
+  <div class="wrap pt-10">
+    <h1 class="text-[2.125rem] leading-tight tracking-[-0.02em]">There’s no page here</h1>
+    <p class="mt-4 max-w-[38rem]">The address may be mistyped, or the page has moved. Try the <a class="link" href={to("")}>home page</a> or the <a class="link" href={to("docs/")}>docs</a>. If you were opening a drop, open it in the app instead: this is only the website.</p>
+  </div>
+</Base>

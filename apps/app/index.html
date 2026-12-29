@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Prove you had a document at a certain time, without showing it." />
+    <meta name="referrer" content="no-referrer" />
+    <title>HashDrop</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cstyle%3Esvg{color:%231b2329}@media(prefers-color-scheme:dark){svg{color:%23fbfaf7}}%3C/style%3E%3Ccircle cx='50' cy='50' r='11' fill='currentColor'/%3E%3Cg fill='none' stroke='currentColor' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60.168 27.162A25 25 0 0 1 60.168 72.838M39.832 72.838A25 25 0 0 1 39.832 27.162M12.545 33.324A41 41 0 0 1 87.455 33.324M87.455 66.676A41 41 0 0 1 12.545 66.676'/%3E%3C/g%3E%3C/svg%3E" />
+    <script>
+      // Before the first paint: the theme's own colors, so nothing flashes.
+      (function () {
+        var r = document.documentElement, t = "system", css = "";
+        try { t = localStorage.getItem("hd:mode") || t; css = localStorage.getItem("hd:theme-css") || ""; } catch (e) {}
+        r.dataset.mode = t;
+        r.classList.toggle("dark", t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+        if (css) { var s = document.createElement("style"); s.id = "theme-css"; s.textContent = css; document.head.append(s); }
+      })();
+    </script>
+    <style>
+      html { color-scheme: light; background: var(--huet-background, #fbfaf7); }
+      html.dark { color-scheme: dark; background: var(--huet-background, #1b2329); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
